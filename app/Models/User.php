@@ -123,4 +123,34 @@ class User extends Authenticatable
     {
         return $this->hasMany(JobApplication::class, 'user_id');
     }
+
+    /**
+     * Relasi ke percakapan sebagai pencari kerja.
+     *
+     * @return HasMany<Percakapan, $this>
+     */
+    public function percakapanSebagaiPencari(): HasMany
+    {
+        return $this->hasMany(Percakapan::class, 'id_pencari', 'id_pengguna');
+    }
+
+    /**
+     * Relasi ke percakapan sebagai penyedia pekerjaan.
+     *
+     * @return HasMany<Percakapan, $this>
+     */
+    public function percakapanSebagaiPenyedia(): HasMany
+    {
+        return $this->hasMany(Percakapan::class, 'id_penyedia', 'id_pengguna');
+    }
+
+    /**
+     * Relasi ke pesan yang dikirim oleh pengguna.
+     *
+     * @return HasMany<Pesan, $this>
+     */
+    public function pesanTerkirim(): HasMany
+    {
+        return $this->hasMany(Pesan::class, 'id_pengirim', 'id_pengguna');
+    }
 }
