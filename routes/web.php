@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminVerificationController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Employer\JobVacancyController;
 use App\Http\Controllers\Employer\JobVacancyStatusController;
 use App\Http\Controllers\JobApplicationController;
@@ -222,3 +223,23 @@ Route::get('/profile', [ProfileController::class, 'edit'])
 
 Route::put('/profile', [ProfileController::class, 'update'])
     ->name('profile.update');
+
+// Fitur Mengelola Percakapan & Pesan (SCRUM-65 / US-06)
+Route::middleware(['auth', 'role:pencari_kerja,penyedia_pekerjaan'])
+    ->prefix('chat')
+    ->name('chat.')
+    ->group(function () {
+        Route::get('/', [ChatController::class, 'index'])
+            ->name('index');
+
+        Route::post('/mulai', [ChatController::class, 'start'])
+            ->name('start');
+
+        Route::get('/{percakapan}/pesan', [ChatController::class, 'messages'])
+            ->whereNumber('percakapan')
+            ->name('messages');
+
+        Route::post('/{percakapan}/pesan', [ChatController::class, 'storeMessage'])
+            ->whereNumber('percakapan')
+            ->name('messages.store');
+    });
