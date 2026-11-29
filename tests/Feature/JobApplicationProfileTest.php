@@ -222,8 +222,8 @@ class JobApplicationProfileTest extends TestCase
         $seeker->refresh();
         $application = Lamaran::query()->where('id_pencari', $seeker->getKey())->sole();
         $this->assertStringStartsWith('cv/', $seeker->cv);
-        Storage::disk('local')->assertExists($seeker->cv);
-        Storage::disk('public')->assertMissing($seeker->cv);
+        $this->assertTrue(Storage::disk('local')->exists($seeker->cv));
+        $this->assertFalse(Storage::disk('public')->exists($seeker->cv));
 
         Sanctum::actingAs($provider);
         $this->getJson(self::PROVIDER_ENDPOINT.'/'.$application->getKey())
@@ -283,8 +283,8 @@ class JobApplicationProfileTest extends TestCase
 
             $seeker->refresh();
             $this->assertSame($extension, pathinfo($seeker->cv, PATHINFO_EXTENSION));
-            Storage::disk('local')->assertExists($seeker->cv);
-            Storage::disk('public')->assertMissing($seeker->cv);
+            $this->assertTrue(Storage::disk('local')->exists($seeker->cv));
+            $this->assertFalse(Storage::disk('public')->exists($seeker->cv));
         }
     }
 

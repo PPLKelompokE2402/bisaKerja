@@ -14,13 +14,7 @@
         @stack('scripts')
     </head>
     <body class="min-h-screen bg-white font-sans text-gray-900 antialiased">
-        <header class="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 lg:px-12">
-            <a href="{{ route('home') }}" class="text-xl font-semibold text-brand-700">bisaKerja</a>
-            <div class="flex items-center gap-4">
-                <span class="text-sm text-gray-600">{{ auth()->user()?->nama ?? 'Pemberi Kerja' }}</span>
-                @include('components.logout-form', ['buttonClass' => 'rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50'])
-            </div>
-        </header>
+        <x-app-header />
 
         <div class="flex min-h-[calc(100vh-4rem)]">
      <aside class="hidden w-64 shrink-0 border-r border-gray-200 bg-white px-5 py-6 md:block">
@@ -37,8 +31,8 @@
             <a href="{{ route('home', ['view' => 'pelamar-saya']) }}"
                 @class([
                     'flex items-center gap-2 rounded-lg px-3 py-3 transition',
-                    'bg-brand-100 font-medium text-brand-800' => request()->routeIs('provider.applicants.*'),
-                    'text-gray-700 hover:bg-gray-100' => !request()->routeIs('provider.applicants.*'),
+                    'bg-brand-100 font-medium text-brand-800' => request()->routeIs('provider.applicants.*') || (request()->routeIs('home') && request()->query('view') === 'pelamar-saya'),
+                    'text-gray-700 hover:bg-gray-100' => !request()->routeIs('provider.applicants.*') && !(request()->routeIs('home') && request()->query('view') === 'pelamar-saya'),
                 ])>
                 <!-- <svg class="h-5 w-5 shrink-0"
                      viewBox="0 0 24 24"

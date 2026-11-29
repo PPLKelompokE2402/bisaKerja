@@ -7,40 +7,18 @@
     <link rel="stylesheet" href="{{ asset('css/seeker-applications.css') }}">
     <link rel="stylesheet" href="{{ asset('css/seeker-jobs.css') }}">
 </head>
-<body class="seeker-applications">
+<body class="seeker-applications seeker-page">
 
     @php($role = auth()->user()?->role)
-    @php($roleLabel = match ($role) {
-        'pencari_kerja' => 'Pencari Kerja',
-        'penyedia_pekerjaan' => 'Penyedia Pekerjaan',
-        'admin' => 'Admin',
-        default => 'Lowongan Kerja',
-    })
-
-    <header class="seeker-header">
-        <a href="{{ $role ? route('jobs.index') : route('welcome') }}" class="seeker-logo">bisaKerja</a>
-        <span>{{ $roleLabel }}</span>
-        <div class="seeker-header-actions">
-            @if (auth()->check())
-                @include('components.logout-form', ['buttonClass' => 'seeker-button'])
-            @else
-                <div class="seeker-header-links">
-                    <a href="{{ route('login') }}" class="seeker-button seeker-button-link">Masuk</a>
-                    <a href="{{ route('register.role') }}" class="seeker-button seeker-button-primary seeker-button-link">Daftar</a>
-                </div>
-            @endif
-        </div>
-    </header>
+    <x-app-header />
 
     <div class="seeker-layout">
         <aside class="seeker-sidebar">
-            <nav aria-label="Navigasi pencari kerja">
-                @if ($role === 'pencari_kerja')
-                    <a href="{{ route('jobs.index') }}" aria-current="page">Beranda</a>
-                    <a href="{{ route('seeker.applications') }}">Lamaran Saya</a>
-                    <span class="seeker-disabled-menu" aria-disabled="true">Chat (Belum tersedia)</span>
-                    <a href="{{ route('profile.edit') }}">Profil</a>
-                @elseif ($role === 'penyedia_pekerjaan')
+            @if ($role === 'pencari_kerja')
+                <x-seeker.sidebar />
+            @else
+                <nav aria-label="Navigasi pencari kerja">
+                @if ($role === 'penyedia_pekerjaan')
                     <a href="{{ route('home') }}">Beranda</a>
                     <a href="{{ route('employer.vacancies.index') }}">Lowongan Saya</a>
                     <a href="{{ route('home', ['view' => 'pelamar-saya']) }}">Pelamar Saya</a>
@@ -58,7 +36,8 @@
                     <a href="{{ route('login') }}">Masuk</a>
                     <a href="{{ route('register.role') }}">Daftar</a>
                 @endif
-            </nav>
+                </nav>
+            @endif
         </aside>
 
         <main class="seeker-content">

@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home - bisaKerja</title>
     <link rel="stylesheet" href="{{ asset('css/provider-navigation.css') }}">
-    <script src="{{ asset('js/provider-navigation.js') }}" defer></script>
 
     <style>
         * {
@@ -20,18 +19,6 @@
             background: #f3faf5;
             color: #285d43;
             min-height: 100vh;
-        }
-
-        header {
-            background: white;
-            padding: 20px 6%;
-            border-bottom: 1px solid #e8eee9;
-        }
-
-        .logo {
-            font-size: 21px;
-            font-weight: bold;
-            color: #347650;
         }
 
         main {
@@ -63,41 +50,12 @@
             border-radius: 20px;
             font-size: 13px;
         }
- .navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.profile-btn {
-    background: #347650;
-    color: white;
-    padding: 10px 18px;
-    border-radius: 7px;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: bold;
-    transition: background 0.2s;
-}
-
-.profile-btn:hover {
-    background: #285d43;
-}
     </style>
 </head>
 
-<body data-provider-navigation data-login="{{ route('login') }}">
+<body data-provider-navigation>
 
-<header class="navbar">
-    <div class="logo">bisaKerja</div>
-
-    <div style="display: flex; align-items: center; gap: 12px;">
-        @include('components.logout-form', ['buttonClass' => 'profile-btn'])
-        <a href="{{ route('provider.biodata') }}" class="profile-btn" id="profileButton">
-            Profil
-        </a>
-    </div>
-</header>
+<x-app-header />
 
 <div class="provider-home-layout">
     <aside id="provider-navigation" aria-label="Navigasi penyedia pekerjaan">
@@ -117,7 +75,6 @@
         <div class="status" id="accountStatus">
             Memeriksa status akun...
         </div>
-        <p id="provider-navigation-notice" role="status" hidden></p>
     </div>
 </main>
 </div>

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\JobVacancy;
 use App\Models\Lamaran;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -90,7 +91,8 @@ class SeekerApplicationTest extends TestCase
 
         $this->get(route('jobs.apply', $vacancy->id_lowongan))
             ->assertRedirectToRoute('login');
-        $this->post(route('jobs.apply.store', $vacancy->id_lowongan), ['pesan_lamaran' => 'Saya tertarik.'])
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post(route('jobs.apply.store', $vacancy->id_lowongan), ['pesan_lamaran' => 'Saya tertarik.'])
             ->assertRedirectToRoute('login');
 
         $this->assertDatabaseCount('lamaran', 0);
@@ -141,6 +143,7 @@ class SeekerApplicationTest extends TestCase
         $provider = User::factory()->employer()->create();
 
         $this->actingAs($provider)
+            ->withoutMiddleware(VerifyCsrfToken::class)
             ->post(route('jobs.apply.store', $vacancy->id_lowongan), ['pesan_lamaran' => 'Saya tertarik.'])
             ->assertForbidden();
 
@@ -154,6 +157,7 @@ class SeekerApplicationTest extends TestCase
         $jobSeeker = User::factory()->create();
 
         $this->actingAs($jobSeeker)
+            ->withoutMiddleware(VerifyCsrfToken::class)
             ->post(route('jobs.apply.store', $vacancy->id_lowongan), ['pesan_lamaran' => 'Saya tertarik.'])
             ->assertNotFound();
 
@@ -166,6 +170,7 @@ class SeekerApplicationTest extends TestCase
         $jobSeeker = User::factory()->create();
 
         $this->actingAs($jobSeeker)
+            ->withoutMiddleware(VerifyCsrfToken::class)
             ->post(route('jobs.apply.store', $vacancy->id_lowongan), ['pesan_lamaran' => 'Saya tertarik.'])
             ->assertNotFound();
 

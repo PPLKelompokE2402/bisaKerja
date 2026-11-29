@@ -58,17 +58,7 @@
     <!-- Main Content -->
     <main class="flex-1">
 
-        <!-- Header -->
-        <header class="bg-white border-b px-8 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-gray-800 md:hidden">
-                bisaKerja
-            </h1>
-
-            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full ml-auto">
-                Pencari Kerja
-            </span>
-            @include('components.logout-form', ['buttonClass' => 'ml-4 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50'])
-        </header>
+        <x-app-header />
 
         <div class="p-6 md:p-8 max-w-4xl mx-auto space-y-6">
 

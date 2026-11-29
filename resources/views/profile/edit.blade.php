@@ -4,65 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil - bisaKerja</title>
+    <link rel="stylesheet" href="{{ asset('css/seeker-applications.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-[#f3faf5] font-sans text-gray-800 antialiased">
+<body class="seeker-page min-h-screen bg-[#f3faf5] font-sans text-gray-800 antialiased">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#e5eee7] bg-white px-6 lg:px-10">
-        <a href="{{ route('jobs.index') }}" class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-lg font-bold text-white">b</span>
-            <span class="text-xl font-bold text-brand-800">bisaKerja</span>
-        </a>
+    <x-app-header />
 
-        <div class="flex items-center gap-3">
-            <span class="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800">
-                Pencari Kerja
-            </span>
-            @include('components.logout-form', ['buttonClass' => 'rounded-lg border border-[#dce8df] bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition hover:bg-brand-50 cursor-pointer'])
-        </div>
-    </header>
-
-    <!-- Mobile Navigation -->
-    <nav class="flex items-center justify-between gap-2 border-b border-[#e5eee7] bg-white px-4 py-2.5 text-sm md:hidden" aria-label="Navigasi pencari kerja">
-        <a href="{{ route('jobs.index') }}" class="rounded-lg px-3 py-2 text-gray-600 transition hover:bg-brand-50 hover:text-brand-800">
-            Beranda
-        </a>
-        <a href="{{ route('seeker.applications') }}" class="rounded-lg px-3 py-2 text-gray-600 transition hover:bg-brand-50 hover:text-brand-800">
-            Lamaran Saya
-        </a>
-        <a href="{{ route('profile.edit') }}" aria-current="page" class="rounded-lg bg-brand-100 px-3 py-2 font-semibold text-brand-800">
-            Profil
-        </a>
-    </nav>
-
-    <div class="flex min-h-[calc(100vh-4rem)]">
+    <div class="seeker-layout">
 
         <!-- Sidebar -->
-        <aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 border-r border-[#e5eee7] bg-white p-6 md:block">
-            <nav class="space-y-2 text-sm font-medium text-gray-600" aria-label="Menu pencari kerja">
-                <a href="{{ route('jobs.index') }}"
-                   class="flex items-center rounded-xl px-4 py-3 transition hover:bg-brand-50 hover:text-brand-800">
-                    Beranda
-                </a>
-                <a href="{{ route('seeker.applications') }}"
-                   class="flex items-center rounded-xl px-4 py-3 transition hover:bg-brand-50 hover:text-brand-800">
-                    Lamaran Saya
-                </a>
-                <span class="block cursor-not-allowed rounded-xl px-4 py-3 text-gray-400" aria-disabled="true">
-                    Chat (Belum tersedia)
-                </span>
-                <a href="{{ route('profile.edit') }}"
-                   aria-current="page"
-                   class="flex items-center rounded-xl bg-brand-100 px-4 py-3 font-semibold text-brand-800">
-                    Profil
-                </a>
-            </nav>
+        <aside class="seeker-sidebar">
+            <x-seeker.sidebar />
         </aside>
 
         <!-- Main Content -->
-        <main class="min-w-0 flex-1 p-5 sm:p-8 lg:p-10">
+        <main class="seeker-content">
             <div class="mx-auto max-w-4xl space-y-6">
 
                 <div>

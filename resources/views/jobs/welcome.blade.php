@@ -23,25 +23,6 @@
             text-decoration: none;
         }
 
-        .navbar {
-            height: 72px;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 6%;
-            border-bottom: 1px solid #e5eee7;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            font-size: 24px;
-            font-weight: bold;
-            color: #347650;
-        }
-
         .nav-menu {
             display: flex;
             align-items: center;
@@ -58,12 +39,6 @@
         .nav-menu a.active {
             color: #347650;
             font-weight: bold;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         .btn {
@@ -354,14 +329,6 @@
         }
 
         @media (max-width: 768px) {
-            .navbar {
-                height: auto;
-                min-height: 65px;
-                padding: 16px 5%;
-                flex-wrap: wrap;
-                gap: 15px;
-            }
-
             .nav-menu {
                 order: 3;
                 width: 100%;
@@ -372,10 +339,6 @@
 
             .nav-menu a {
                 font-size: 12px;
-            }
-
-            .nav-actions {
-                margin-left: auto;
             }
 
             .hero {
@@ -419,41 +382,33 @@
 <body>
 
     <!-- NAVBAR -->
-    <header class="navbar">
-        @php($role = auth()->user()?->role)
-        <a href="{{ $role === 'pencari_kerja' ? route('jobs.index') : ($role === 'penyedia_pekerjaan' ? route('home') : ($role === 'admin' ? route('admin.dashboard') : route('welcome'))) }}" class="logo">
-            bisaKerja
-        </a>
-
-        <nav class="nav-menu">
-            @if ($role === 'pencari_kerja')
-                <a href="{{ route('jobs.index') }}" class="active">Beranda</a>
-                <a href="{{ route('seeker.applications') }}">Lamaran Saya</a>
-            @elseif ($role === 'penyedia_pekerjaan')
-                <a href="{{ route('home') }}">Beranda</a>
-                <a href="{{ route('employer.vacancies.index') }}">Lowongan Saya</a>
-                <a href="{{ route('home', ['view' => 'pelamar-saya']) }}">Pelamar Saya</a>
-                <a href="{{ route('provider.biodata') }}">Profil</a>
-            @elseif ($role === 'admin')
-                <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
-                <a href="{{ route('admin.verifikasi') }}">Verifikasi Akun</a>
-                <a href="{{ route('admin.pengguna') }}">Manajemen Pengguna</a>
-            @else
-                <a href="{{ route('welcome') }}" class="active">Beranda</a>
-                <a href="{{ route('login') }}">Pasang Pekerjaan</a>
-            @endif
-        </nav>
-
-        <div class="nav-actions">
-            @if (auth()->check())
-                @include('components.logout-form', ['buttonClass' => 'btn btn-outline'])
-            @else
-                <a href="{{ route('login') }}" class="btn btn-outline">Masuk</a>
-                <a href="{{ route('register.role') }}" class="btn btn-primary">Daftar Sekarang</a>
-            @endif
-        </div>
-
-    </header>
+    @php($role = auth()->user()?->role)
+    <x-app-header>
+        <x-slot:navigation>
+            <nav class="nav-menu">
+                @if ($role === 'pencari_kerja')
+                    <a href="{{ route('jobs.index') }}" class="active">Beranda</a>
+                    <a href="{{ route('seeker.applications') }}">Lamaran Saya</a>
+                @elseif ($role === 'penyedia_pekerjaan')
+                    <a href="{{ route('home') }}">Beranda</a>
+                    <a href="{{ route('employer.vacancies.index') }}">Lowongan Saya</a>
+                    <a href="{{ route('home', ['view' => 'pelamar-saya']) }}">Pelamar Saya</a>
+                    <a href="{{ route('provider.biodata') }}">Profil</a>
+                @elseif ($role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+                    <a href="{{ route('admin.verifikasi') }}">Verifikasi Akun</a>
+                    <a href="{{ route('admin.pengguna') }}">Manajemen Pengguna</a>
+                @else
+                    <a href="{{ route('welcome') }}" class="active">Beranda</a>
+                    <a href="{{ route('login') }}">Pasang Pekerjaan</a>
+                @endif
+            </nav>
+        </x-slot:navigation>
+        <x-slot:guestActions>
+            <a href="{{ route('login') }}" class="btn btn-outline">Masuk</a>
+            <a href="{{ route('register.role') }}" class="btn btn-primary">Daftar Sekarang</a>
+        </x-slot:guestActions>
+    </x-app-header>
 
 
     <!-- HERO SECTION -->
