@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -64,7 +65,18 @@ class ProfileController extends Controller
         }
 
         try {
-            $user->update($validated);
+            DB::transaction(function () use ($user, $validated): void {
+                if (! $user->update($validated)) {
+                    throw new RuntimeException('Profil gagal disimpan. Silakan coba kembali.');
+                }
+
+                if (
+                    $user->status_akun === 'belum_lengkap'
+                    && ! $user->update(['status_akun' => 'menunggu_verifikasi'])
+                ) {
+                    throw new RuntimeException('Status verifikasi gagal diperbarui. Silakan coba kembali.');
+                }
+            });
         } catch (Throwable $exception) {
             $this->deleteStoredFile('public', $newPhotoPath);
             $this->deleteStoredFile('local', $newCvPath);
