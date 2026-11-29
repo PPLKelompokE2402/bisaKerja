@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Lamaran;
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,7 @@ class ApplicantSchemaCompatibilityTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function migration(): Migration
+    private function migration()
     {
         return require database_path('migrations/2026_11_14_091113_create_missing_vacancy_monitoring_tables.php');
     }

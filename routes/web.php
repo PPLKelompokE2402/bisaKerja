@@ -200,20 +200,22 @@ Route::prefix('pemberi-kerja')
         Route::get('lowongan', [JobVacancyController::class, 'index'])
             ->name('vacancies.index');
 
-        Route::post('lowongan', [JobVacancyController::class, 'store'])
-            ->name('vacancies.store');
+        Route::middleware(['role:penyedia_pekerjaan', 'verified.account'])->group(function () {
+            Route::post('lowongan', [JobVacancyController::class, 'store'])
+                ->name('vacancies.store');
 
-        Route::get('lowongan/{vacancy}/kelola', [JobVacancyController::class, 'edit'])
-            ->name('vacancies.edit');
+            Route::get('lowongan/{vacancy}/kelola', [JobVacancyController::class, 'edit'])
+                ->name('vacancies.edit');
 
-        Route::put('lowongan/{vacancy}', [JobVacancyController::class, 'update'])
-            ->name('vacancies.update');
+            Route::put('lowongan/{vacancy}', [JobVacancyController::class, 'update'])
+                ->name('vacancies.update');
 
-        Route::delete('lowongan/{vacancy}', [JobVacancyController::class, 'destroy'])
-            ->name('vacancies.destroy');
+            Route::delete('lowongan/{vacancy}', [JobVacancyController::class, 'destroy'])
+                ->name('vacancies.destroy');
 
-        Route::patch('lowongan/{vacancy}/status', [JobVacancyStatusController::class, 'update'])
-            ->name('vacancies.status.update');
+            Route::patch('lowongan/{vacancy}/status', [JobVacancyStatusController::class, 'update'])
+                ->name('vacancies.status.update');
+        });
     });
 
 // Profil pencari kerja

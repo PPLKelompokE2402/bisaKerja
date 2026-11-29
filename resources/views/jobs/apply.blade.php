@@ -279,6 +279,32 @@
                     </div>
                 </div>
 
+            @elseif($user->status_akun !== 'aktif')
+
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900" role="status">
+                    <h2 class="font-bold">Akun belum dapat mengirim lamaran</h2>
+                    <p class="mt-2 text-sm">
+                        @switch ($user->status_akun)
+                            @case ('belum_lengkap')
+                                Lengkapi profil Anda terlebih dahulu sebelum mengirim lamaran.
+                                @break
+                            @case ('menunggu_verifikasi')
+                                Akun Anda sedang menunggu verifikasi Admin. Silakan tunggu sampai akun aktif.
+                                @break
+                            @case ('ditolak')
+                                Akun Anda ditolak oleh Admin. Hubungi Admin sebelum mengirim lamaran.
+                                @break
+                            @default
+                                Hanya akun Pencari Kerja yang aktif yang dapat mengirim lamaran.
+                        @endswitch
+                    </p>
+                    @if (in_array($user->status_akun, ['belum_lengkap', 'ditolak'], true))
+                        <a href="{{ route('profile.edit') }}" class="mt-3 inline-block font-semibold underline">
+                            Periksa profil
+                        </a>
+                    @endif
+                </div>
+
             @else
 
                 <!-- Form Pengajuan Lamaran -->

@@ -56,6 +56,12 @@
 </aside>
 
             <main class="min-w-0 flex-1 bg-brand-50 px-6 py-8 lg:px-8">
+                @if (session('error'))
+                    <div class="mb-6 rounded-lg border border-red-300 bg-white px-4 py-3 text-sm text-red-800" role="alert">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 @if (session('status'))
                     <div class="mb-6 rounded-lg border border-brand-600/30 bg-white px-4 py-3 text-sm text-brand-800" role="status">
                         {{ session('status') }}
