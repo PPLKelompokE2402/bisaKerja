@@ -24,14 +24,18 @@
                 <a href="{{ route('seeker.applications') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">
                     <span>Lamaran Saya</span>
                 </a>
-                <span class="block cursor-not-allowed p-3 text-gray-400" aria-disabled="true">Chat (Belum tersedia)</span>
+                <a href="{{ route('chat.index') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">
+                    <span>Chat</span>
+                </a>
                 <span class="block cursor-not-allowed p-3 text-gray-400" aria-disabled="true">Profil (Belum tersedia)</span>
             @elseif ($role === 'penyedia_pekerjaan')
                 <a href="{{ route('home') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">Beranda</a>
                 <a href="{{ route('employer.vacancies.index') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">Lowongan Saya</a>
                 <a href="{{ route('home', ['view' => 'pelamar-saya']) }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">Pelamar Saya</a>
                 <a href="{{ route('provider.biodata') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">Profil</a>
-                <span class="block cursor-not-allowed p-3 text-gray-400" aria-disabled="true">Chat (Belum tersedia)</span>
+                <a href="{{ route('chat.index') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">
+                    <span>Chat</span>
+                </a>
             @elseif ($role === 'admin')
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">Dashboard Admin</a>
                 <a href="{{ route('admin.verifikasi') }}" class="flex items-center space-x-3 rounded-xl p-3 transition hover:bg-gray-100">Verifikasi Akun</a>

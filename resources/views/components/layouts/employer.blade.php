@@ -51,9 +51,14 @@
                 Pelamar Saya
             </a>
         @endif
-        <span class="cursor-not-allowed rounded-lg px-3 py-3 text-gray-400" aria-disabled="true">
-            Chat (Belum tersedia)
-        </span>
+        <a href="{{ route('chat.index') }}"
+            @class([
+                'rounded-lg px-3 py-3 transition',
+                'bg-brand-100 font-medium text-brand-800' => request()->routeIs('chat.*'),
+                'text-gray-700 hover:bg-gray-100' => ! request()->routeIs('chat.*'),
+            ])>
+            Chat
+        </a>
         <a href="{{ route('provider.biodata') }}"
            class="rounded-lg px-3 py-3 text-gray-700 hover:bg-gray-100">
             Profil

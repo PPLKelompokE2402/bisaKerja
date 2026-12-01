@@ -74,8 +74,20 @@
             </div>
         @endif
 
-        <!-- Tombol Lamaran -->
-        <div class="pt-4 border-t flex justify-end">
+        <!-- Tombol Lamaran & Chat -->
+        <div class="pt-4 border-t flex items-center justify-end gap-3">
+            @auth
+                @if (auth()->user()->role === 'pencari_kerja')
+                    <form method="POST" action="{{ route('chat.start') }}">
+                        @csrf
+                        <input type="hidden" name="id_lowongan" value="{{ $job->id_lowongan }}">
+                        <button type="submit"
+                            class="inline-block border border-emerald-700 text-emerald-700 hover:bg-emerald-50 font-semibold px-5 py-2.5 rounded-lg transition">
+                            Chat Pemberi Kerja
+                        </button>
+                    </form>
+                @endif
+            @endauth
 
             <a href="{{ route('jobs.apply', $job->id_lowongan) }}"
                class="inline-block bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-6 py-2.5 rounded-lg transition">

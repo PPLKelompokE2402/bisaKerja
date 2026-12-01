@@ -18,7 +18,7 @@
             <nav aria-label="Navigasi pencari kerja">
                 <a href="{{ route('home') }}">Beranda</a>
                 <a href="{{ route('seeker.applications') }}" aria-current="page">Lamaran Saya</a>
-                <span class="seeker-disabled-menu" aria-disabled="true">Chat (Belum tersedia)</span>
+                <a href="{{ route('chat.index') }}">Chat</a>
                 <span class="seeker-disabled-menu" aria-disabled="true">Profil (Belum tersedia)</span>
             </nav>
         </aside>
