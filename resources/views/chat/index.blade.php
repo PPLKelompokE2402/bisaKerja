@@ -282,5 +282,144 @@
             </div>
         </main>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('chat-search-input');
+            const conversationItems = document.querySelectorAll('[data-conversation-item]');
+            const messagesBox = document.getElementById('chat-messages');
+            const sendForm = document.getElementById('chat-send-form');
+            const messageInput = document.getElementById('chat-message-input');
+            const sendButton = document.getElementById('chat-send-button');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            // Filter daftar percakapan secara langsung di sisi klien
+            if (searchInput && conversationItems.length > 0) {
+                searchInput.addEventListener('input', () => {
+                    const keyword = searchInput.value.trim().toLowerCase();
+                    conversationItems.forEach((item) => {
+                        const haystack = item.getAttribute('data-search-text') || '';
+                        item.style.display = haystack.includes(keyword) ? '' : 'none';
+                    });
+                });
+            }
+
+            const scrollToBottom = () => {
+                if (messagesBox) {
+                    messagesBox.scrollTop = messagesBox.scrollHeight;
+                }
+            };
+
+            const createMessageElement = (msg) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex flex-col ${msg.is_mine ? 'items-end' : 'items-start'}`;
+                wrapper.setAttribute('data-message-id', String(msg.id_pesan));
+
+                const bubble = document.createElement('div');
+                bubble.className = `max-w-[75%] rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
+                    msg.is_mine ? 'bg-[#1f6b48] text-white' : 'bg-[#f1f3f5] text-gray-800'
+                }`;
+                bubble.textContent = msg.isi_pesan;
+
+                const time = document.createElement('span');
+                time.className = 'mt-1 text-[11px] text-gray-400';
+                time.textContent = msg.waktu_format || '';
+
+                wrapper.appendChild(bubble);
+                wrapper.appendChild(time);
+
+                return wrapper;
+            };
+
+            const appendMessageIfMissing = (msg) => {
+                if (!messagesBox) {
+                    return;
+                }
+                const existing = messagesBox.querySelector(`[data-message-id="${msg.id_pesan}"]`);
+                if (existing) {
+                    return;
+                }
+                const emptyState = document.getElementById('chat-empty-state');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+                messagesBox.appendChild(createMessageElement(msg));
+            };
+
+            scrollToBottom();
+
+            // Kirim pesan via AJAX agar ruang obrolan tetap responsif
+            if (sendForm && messageInput && messagesBox) {
+                sendForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const isiPesan = messageInput.value.trim();
+                    if (!isiPesan) {
+                        return;
+                    }
+
+                    if (sendButton) {
+                        sendButton.disabled = true;
+                    }
+
+                    try {
+                        const response = await fetch(sendForm.action, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                            },
+                            body: JSON.stringify({ isi_pesan: isiPesan }),
+                        });
+
+                        if (response.ok) {
+                            const result = await response.json();
+                            if (result.data) {
+                                appendMessageIfMissing(result.data);
+                                scrollToBottom();
+                            }
+                            messageInput.value = '';
+                        } else {
+                            sendForm.submit();
+                        }
+                    } catch (error) {
+                        sendForm.submit();
+                    } finally {
+                        if (sendButton) {
+                            sendButton.disabled = false;
+                        }
+                        messageInput.focus();
+                    }
+                });
+            }
+
+            // Polling berkala untuk menerima pesan baru dari lawan bicara
+            if (messagesBox) {
+                const messagesUrl = messagesBox.getAttribute('data-messages-url');
+                if (messagesUrl) {
+                    setInterval(async () => {
+                        try {
+                            const response = await fetch(messagesUrl, {
+                                headers: { 'Accept': 'application/json' },
+                            });
+                            if (!response.ok) {
+                                return;
+                            }
+                            const result = await response.json();
+                            const items = result.data || [];
+                            const prevCount = messagesBox.querySelectorAll('[data-message-id]').length;
+                            items.forEach(appendMessageIfMissing);
+                            const nextCount = messagesBox.querySelectorAll('[data-message-id]').length;
+                            if (nextCount > prevCount) {
+                                scrollToBottom();
+                            }
+                        } catch (error) {
+                            // Abaikan sementara jika koneksi polling terputus
+                        }
+                    }, 4000);
+                }
+            }
+        });
+    </script>
 </body>
 </html>
