@@ -3,8 +3,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -16,18 +16,20 @@ return new class extends Migration
         });
 
         // Tambahkan status belum_lengkap
-        DB::statement("
-            ALTER TABLE pengguna
-            MODIFY status_akun
-            ENUM(
-                'belum_lengkap',
-                'menunggu_verifikasi',
-                'aktif',
-                'ditangguhkan',
-                'ditolak'
-            )
-            NOT NULL DEFAULT 'belum_lengkap'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE pengguna
+                MODIFY status_akun
+                ENUM(
+                    'belum_lengkap',
+                    'menunggu_verifikasi',
+                    'aktif',
+                    'ditangguhkan',
+                    'ditolak'
+                )
+                NOT NULL DEFAULT 'belum_lengkap'
+            ");
+        }
     }
 
     public function down(): void
