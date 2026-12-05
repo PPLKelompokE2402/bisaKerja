@@ -124,4 +124,102 @@ class ChatFeatureTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_pengirim_dapat_mengedit_pesan_dan_penerima_tidak_boleh(): void
+    {
+        $pencari = User::factory()->create(['role' => 'pencari_kerja']);
+        $penyedia = User::factory()->employer()->create();
+        $lowongan = JobVacancy::factory()->create(['id_penyedia' => $penyedia->id_pengguna]);
+
+        $percakapan = Percakapan::create([
+            'id_lowongan' => $lowongan->id_lowongan,
+            'id_pencari' => $pencari->id_pengguna,
+            'id_penyedia' => $penyedia->id_pengguna,
+        ]);
+
+        $pesan = Pesan::create([
+            'id_percakapan' => $percakapan->id_percakapan,
+            'id_pengirim' => $pencari->id_pengguna,
+            'isi_pesan' => 'Pesan awal sebelum diedit',
+        ]);
+
+        $this->actingAs($pencari)
+            ->patchJson(route('chat.messages.update', [$percakapan->id_percakapan, $pesan->id_pesan]), [
+                'isi_pesan' => 'Pesan sudah diperbaiki',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.isi_pesan', 'Pesan sudah diperbaiki')
+            ->assertJsonPath('data.diedit', true);
+
+        $this->assertNotNull($pesan->fresh()->diedit_pada);
+
+        $this->actingAs($penyedia)
+            ->patchJson(route('chat.messages.update', [$percakapan->id_percakapan, $pesan->id_pesan]), [
+                'isi_pesan' => 'Edit paksa dari penerima',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_hapus_pesan_untuk_saya_dan_hapus_untuk_semua_orang(): void
+    {
+        $pencari = User::factory()->create(['role' => 'pencari_kerja']);
+        $penyedia = User::factory()->employer()->create();
+        $lowongan = JobVacancy::factory()->create(['id_penyedia' => $penyedia->id_pengguna]);
+
+        $percakapan = Percakapan::create([
+            'id_lowongan' => $lowongan->id_lowongan,
+            'id_pencari' => $pencari->id_pengguna,
+            'id_penyedia' => $penyedia->id_pengguna,
+        ]);
+
+        $pesanUntukSaya = Pesan::create([
+            'id_percakapan' => $percakapan->id_percakapan,
+            'id_pengirim' => $pencari->id_pengguna,
+            'isi_pesan' => 'Hapus untuk saya saja',
+        ]);
+
+        $pesanUntukSemua = Pesan::create([
+            'id_percakapan' => $percakapan->id_percakapan,
+            'id_pengirim' => $pencari->id_pengguna,
+            'isi_pesan' => 'Hapus untuk semua orang',
+        ]);
+
+        // 1. Hapus untuk saya oleh pencari -> hilang di pencari, tetap ada di penyedia
+        $this->actingAs($pencari)
+            ->deleteJson(route('chat.messages.destroy', [$percakapan->id_percakapan, $pesanUntukSaya->id_pesan]), [
+                'mode' => 'me',
+            ])
+            ->assertOk();
+
+        $this->actingAs($pencari)
+            ->getJson(route('chat.messages', $percakapan->id_percakapan))
+            ->assertOk()
+            ->assertJsonMissing(['isi_pesan' => 'Hapus untuk saya saja']);
+
+        $this->actingAs($penyedia)
+            ->getJson(route('chat.messages', $percakapan->id_percakapan))
+            ->assertOk()
+            ->assertJsonFragment(['isi_pesan' => 'Hapus untuk saya saja']);
+
+        // 2. Penerima tidak boleh menghapus untuk semua orang
+        $this->actingAs($penyedia)
+            ->deleteJson(route('chat.messages.destroy', [$percakapan->id_percakapan, $pesanUntukSemua->id_pesan]), [
+                'mode' => 'everyone',
+            ])
+            ->assertForbidden();
+
+        // 3. Pengirim menghapus untuk semua orang -> berubah menjadi "Pesan ini telah dihapus" bagi kedua pihak
+        $this->actingAs($pencari)
+            ->deleteJson(route('chat.messages.destroy', [$percakapan->id_percakapan, $pesanUntukSemua->id_pesan]), [
+                'mode' => 'everyone',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.dihapus_semua', true)
+            ->assertJsonPath('data.isi_pesan', 'Pesan ini telah dihapus');
+
+        $this->actingAs($penyedia)
+            ->getJson(route('chat.messages', $percakapan->id_percakapan))
+            ->assertOk()
+            ->assertJsonFragment(['isi_pesan' => 'Pesan ini telah dihapus']);
+    }
 }

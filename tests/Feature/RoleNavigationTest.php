@@ -13,7 +13,7 @@ class RoleNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('admin: "'.route('admin.dashboard').'"', false)
             ->assertSee('pencari_kerja: "'.route('jobs.index').'"', false)
-            ->assertSee('penyedia_pekerjaan: "'.route('employer.vacancies.index').'"', false);
+            ->assertSee('penyedia_pekerjaan: "'.route('home').'"', false);
     }
 
     public function test_guest_is_sent_to_login_and_authenticated_roles_reach_their_own_home(): void

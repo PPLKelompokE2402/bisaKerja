@@ -164,7 +164,9 @@ Route::get('/home', function (Request $request) {
 
     return match ($user->role) {
         'pencari_kerja' => redirect()->route('jobs.index'),
-        'penyedia_pekerjaan' => view('jobs.home'),
+        'penyedia_pekerjaan' => $request->query('view') === 'pelamar-saya'
+            ? view('provider.applicants')
+            : view('jobs.home'),
         'admin' => redirect()->route('admin.dashboard'),
         default => abort(403),
     };
@@ -242,4 +244,12 @@ Route::middleware(['auth', 'role:pencari_kerja,penyedia_pekerjaan'])
         Route::post('/{percakapan}/pesan', [ChatController::class, 'storeMessage'])
             ->whereNumber('percakapan')
             ->name('messages.store');
+
+        Route::patch('/{percakapan}/pesan/{pesan}', [ChatController::class, 'updateMessage'])
+            ->whereNumber(['percakapan', 'pesan'])
+            ->name('messages.update');
+
+        Route::delete('/{percakapan}/pesan/{pesan}', [ChatController::class, 'destroyMessage'])
+            ->whereNumber(['percakapan', 'pesan'])
+            ->name('messages.destroy');
     });

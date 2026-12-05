@@ -6,9 +6,11 @@ use App\Models\JobVacancy;
 use App\Models\Percakapan;
 use App\Models\Pesan;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ChatController extends Controller
@@ -82,7 +84,7 @@ class ChatController extends Controller
 
         $messages = collect();
         if ($activeConversation instanceof Percakapan) {
-            $messages = $activeConversation->pesan()
+            $messages = $this->visibleMessagesQuery($activeConversation, $user)
                 ->with('pengirim:id_pengguna,nama,username')
                 ->get();
         }
@@ -172,24 +174,10 @@ class ChatController extends Controller
             abort(403, 'Anda tidak memiliki akses ke percakapan ini.');
         }
 
-        $userId = (int) $user->getKey();
-
-        $messages = $percakapan->pesan()
+        $messages = $this->visibleMessagesQuery($percakapan, $user)
             ->with('pengirim:id_pengguna,nama,username')
             ->get()
-            ->map(function (Pesan $pesan) use ($userId): array {
-                return [
-                    'id_pesan' => $pesan->id_pesan,
-                    'id_percakapan' => $pesan->id_percakapan,
-                    'id_pengirim' => $pesan->id_pengirim,
-                    'nama_pengirim' => $pesan->pengirim?->nama ?? $pesan->pengirim?->username ?? 'Pengguna',
-                    'isi_pesan' => $pesan->isi_pesan,
-                    'waktu_kirim' => $pesan->waktu_kirim?->toIso8601String(),
-                    'waktu_format' => $pesan->waktu_kirim?->format('H.i') ?? '-',
-                    'tanggal_label' => $pesan->waktu_kirim?->translatedFormat('d F Y') ?? '',
-                    'is_mine' => (int) $pesan->id_pengirim === $userId,
-                ];
-            });
+            ->map(fn (Pesan $pesan): array => $this->formatMessage($pesan, $user));
 
         return response()->json([
             'data' => $messages,
@@ -234,21 +222,159 @@ class ChatController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Pesan berhasil dikirim.',
-                'data' => [
-                    'id_pesan' => $pesan->id_pesan,
-                    'id_percakapan' => $pesan->id_percakapan,
-                    'id_pengirim' => $pesan->id_pengirim,
-                    'isi_pesan' => $pesan->isi_pesan,
-                    'waktu_kirim' => $pesan->waktu_kirim?->toIso8601String(),
-                    'waktu_format' => $pesan->waktu_kirim?->format('H.i') ?? now()->format('H.i'),
-                    'tanggal_label' => $pesan->waktu_kirim?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'),
-                    'is_mine' => true,
-                ],
+                'data' => $this->formatMessage($pesan, $user),
             ], 201);
         }
 
         return redirect()->route('chat.index', [
             'percakapan' => $percakapan->id_percakapan,
         ]);
+    }
+
+    /**
+     * Mengedit pesan milik pengirim di dalam percakapan.
+     */
+    public function updateMessage(Request $request, Percakapan $percakapan, Pesan $pesan): RedirectResponse|JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $percakapan->melibatkanPengguna($user) || (int) $pesan->id_percakapan !== (int) $percakapan->id_percakapan) {
+            abort(403, 'Anda tidak memiliki akses ke pesan ini.');
+        }
+
+        if ((int) $pesan->id_pengirim !== (int) $user->getKey()) {
+            abort(403, 'Anda hanya dapat mengedit pesan yang Anda kirim sendiri.');
+        }
+
+        if ($pesan->dihapus_semua) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Pesan yang sudah dihapus untuk semua orang tidak dapat diedit.',
+                ], 422);
+            }
+
+            return back()->with('error', 'Pesan yang sudah dihapus untuk semua orang tidak dapat diedit.');
+        }
+
+        $validated = $request->validate([
+            'isi_pesan' => ['required', 'string', 'max:2000'],
+        ], [
+            'isi_pesan.required' => 'Pesan tidak boleh kosong.',
+            'isi_pesan.max' => 'Pesan maksimal 2000 karakter.',
+        ]);
+
+        $isiPesan = trim($validated['isi_pesan']);
+        if ($isiPesan === '') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Pesan tidak boleh kosong.',
+                ], 422);
+            }
+
+            return back()->withErrors(['isi_pesan' => 'Pesan tidak boleh kosong.']);
+        }
+
+        $pesan->update([
+            'isi_pesan' => $isiPesan,
+            'diedit_pada' => now(),
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pesan berhasil diperbarui.',
+                'data' => $this->formatMessage($pesan->fresh(), $user),
+            ]);
+        }
+
+        return redirect()->route('chat.index', [
+            'percakapan' => $percakapan->id_percakapan,
+        ]);
+    }
+
+    /**
+     * Menghapus pesan untuk pengguna sendiri atau untuk semua orang.
+     */
+    public function destroyMessage(Request $request, Percakapan $percakapan, Pesan $pesan): RedirectResponse|JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $percakapan->melibatkanPengguna($user) || (int) $pesan->id_percakapan !== (int) $percakapan->id_percakapan) {
+            abort(403, 'Anda tidak memiliki akses ke pesan ini.');
+        }
+
+        $validated = $request->validate([
+            'mode' => ['required', Rule::in(['me', 'everyone'])],
+        ]);
+
+        if ($validated['mode'] === 'everyone') {
+            if ((int) $pesan->id_pengirim !== (int) $user->getKey()) {
+                abort(403, 'Hanya pengirim yang dapat menghapus pesan untuk semua orang.');
+            }
+
+            $pesan->update([
+                'dihapus_semua' => true,
+                'isi_pesan' => 'Pesan ini telah dihapus',
+            ]);
+        } else {
+            if ((int) $user->getKey() === (int) $percakapan->id_pencari) {
+                $pesan->update(['dihapus_untuk_pencari' => true]);
+            } else {
+                $pesan->update(['dihapus_untuk_penyedia' => true]);
+            }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $validated['mode'] === 'everyone'
+                    ? 'Pesan dihapus untuk semua orang.'
+                    : 'Pesan dihapus untuk Anda.',
+                'mode' => $validated['mode'],
+                'data' => $this->formatMessage($pesan->fresh(), $user),
+            ]);
+        }
+
+        return redirect()->route('chat.index', [
+            'percakapan' => $percakapan->id_percakapan,
+        ]);
+    }
+
+    /**
+     * Query pesan yang tidak disembunyikan oleh pengguna saat ini.
+     */
+    private function visibleMessagesQuery(Percakapan $percakapan, User $user): Builder
+    {
+        $query = $percakapan->pesan()->getQuery();
+
+        if ((int) $user->getKey() === (int) $percakapan->id_pencari) {
+            return $query->where('dihapus_untuk_pencari', false);
+        }
+
+        return $query->where('dihapus_untuk_penyedia', false);
+    }
+
+    /**
+     * Format data pesan untuk respons JSON.
+     *
+     * @return array<string, mixed>
+     */
+    private function formatMessage(Pesan $pesan, User $user): array
+    {
+        $userId = (int) $user->getKey();
+
+        return [
+            'id_pesan' => $pesan->id_pesan,
+            'id_percakapan' => $pesan->id_percakapan,
+            'id_pengirim' => $pesan->id_pengirim,
+            'nama_pengirim' => $pesan->pengirim?->nama ?? $pesan->pengirim?->username ?? 'Pengguna',
+            'isi_pesan' => $pesan->isi_pesan,
+            'waktu_kirim' => $pesan->waktu_kirim?->toIso8601String(),
+            'waktu_format' => $pesan->waktu_kirim?->format('H.i') ?? now()->format('H.i'),
+            'tanggal_label' => $pesan->waktu_kirim?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y'),
+            'diedit' => $pesan->diedit_pada !== null && ! $pesan->dihapus_semua,
+            'dihapus_semua' => (bool) $pesan->dihapus_semua,
+            'is_mine' => (int) $pesan->id_pengirim === $userId,
+        ];
     }
 }

@@ -22,12 +22,20 @@ class Pesan extends Model
         'id_percakapan',
         'id_pengirim',
         'isi_pesan',
+        'diedit_pada',
+        'dihapus_semua',
+        'dihapus_untuk_pencari',
+        'dihapus_untuk_penyedia',
     ];
 
     protected function casts(): array
     {
         return [
             'waktu_kirim' => 'datetime',
+            'diedit_pada' => 'datetime',
+            'dihapus_semua' => 'boolean',
+            'dihapus_untuk_pencari' => 'boolean',
+            'dihapus_untuk_penyedia' => 'boolean',
         ];
     }
 
@@ -49,5 +57,17 @@ class Pesan extends Model
     public function pengirim(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_pengirim', 'id_pengguna');
+    }
+
+    /**
+     * Memeriksa apakah pesan ini masih terlihat oleh pengguna tertentu.
+     */
+    public function terlihatUntuk(User $user, Percakapan $percakapan): bool
+    {
+        if ((int) $user->getKey() === (int) $percakapan->id_pencari) {
+            return ! $this->dihapus_untuk_pencari;
+        }
+
+        return ! $this->dihapus_untuk_penyedia;
     }
 }
