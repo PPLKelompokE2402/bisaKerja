@@ -12,10 +12,17 @@
 
     <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl border shadow-sm space-y-6">
 
-        <a href="{{ route('jobs.index') }}"
-           class="text-emerald-700 text-sm font-semibold hover:underline">
-            ← Kembali ke Pencarian
-        </a>
+        @if (auth()->check() && auth()->user()->role === 'penyedia_pekerjaan')
+            <a href="{{ route('welcome') }}"
+               class="text-emerald-700 text-sm font-semibold hover:underline">
+                ← Kembali ke Halaman Utama
+            </a>
+        @else
+            <a href="{{ route('jobs.index') }}"
+               class="text-emerald-700 text-sm font-semibold hover:underline">
+                ← Kembali ke Pencarian
+            </a>
+        @endif
 
         <!-- Informasi Lowongan -->
         <div class="border-b pb-4">

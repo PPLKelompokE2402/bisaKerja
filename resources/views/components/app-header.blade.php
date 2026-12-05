@@ -19,7 +19,7 @@
     };
     $logoUrl = match ($user?->role) {
         'pencari_kerja' => route('jobs.index'),
-        'penyedia_pekerjaan' => route('home'),
+        'penyedia_pekerjaan' => route('welcome'),
         'admin' => route('admin.dashboard'),
         default => route('welcome'),
     };

@@ -22,8 +22,8 @@
                     <a href="{{ route('home') }}">Beranda</a>
                     <a href="{{ route('employer.vacancies.index') }}">Lowongan Saya</a>
                     <a href="{{ route('home', ['view' => 'pelamar-saya']) }}">Pelamar Saya</a>
+                    <a href="{{ route('chat.index') }}">Chat</a>
                     <a href="{{ route('provider.biodata') }}">Profil</a>
-                    <span class="seeker-disabled-menu" aria-disabled="true">Chat (Belum tersedia)</span>
                 @elseif ($role === 'admin')
                     <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
                     <a href="{{ route('admin.verifikasi') }}">Verifikasi Akun</a>

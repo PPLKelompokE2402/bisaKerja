@@ -9,6 +9,7 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
+use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
 use App\Models\KategoriPekerjaan;
 use App\Models\User;
