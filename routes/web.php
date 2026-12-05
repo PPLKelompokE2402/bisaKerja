@@ -9,7 +9,6 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
-use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
 use App\Models\KategoriPekerjaan;
 use App\Models\User;
@@ -81,8 +80,8 @@ Route::post('/logout', function (Request $request) {
 })->name('logout');
 
 // Halaman lamaran saya
-Route::view('/lamaran-saya', 'seeker.applications-entry')
-    ->middleware(['auth', 'role:pencari_kerja'])
+Route::view('/lamaran-saya', 'seeker.applications')
+    ->middleware(['auth', 'role:pencari_kerja', 'cache.headers:private;no_store'])
     ->name('seeker.applications');
 
 // Landing page
@@ -202,29 +201,32 @@ Route::prefix('pemberi-kerja')
         Route::get('lowongan', [JobVacancyController::class, 'index'])
             ->name('vacancies.index');
 
-        Route::post('lowongan', [JobVacancyController::class, 'store'])
-            ->name('vacancies.store');
+        Route::middleware(['role:penyedia_pekerjaan', 'verified.account'])->group(function () {
+            Route::post('lowongan', [JobVacancyController::class, 'store'])
+                ->name('vacancies.store');
 
-        Route::get('lowongan/{vacancy}/kelola', [JobVacancyController::class, 'edit'])
-            ->name('vacancies.edit');
+            Route::get('lowongan/{vacancy}/kelola', [JobVacancyController::class, 'edit'])
+                ->name('vacancies.edit');
 
-        Route::put('lowongan/{vacancy}', [JobVacancyController::class, 'update'])
-            ->name('vacancies.update');
+            Route::put('lowongan/{vacancy}', [JobVacancyController::class, 'update'])
+                ->name('vacancies.update');
 
-        Route::delete('lowongan/{vacancy}', [JobVacancyController::class, 'destroy'])
-            ->name('vacancies.destroy');
+            Route::delete('lowongan/{vacancy}', [JobVacancyController::class, 'destroy'])
+                ->name('vacancies.destroy');
 
-        Route::patch('lowongan/{vacancy}/status', [JobVacancyStatusController::class, 'update'])
-            ->name('vacancies.status.update');
+            Route::patch('lowongan/{vacancy}/status', [JobVacancyStatusController::class, 'update'])
+                ->name('vacancies.status.update');
+        });
     });
 
-// Profile Pencari Kerja
-// TEMPORARY: Testing PBI-03 tanpa login
-Route::get('/profile', [ProfileController::class, 'edit'])
-    ->name('profile.edit');
+// Profil pencari kerja
+Route::middleware(['web', EnsureJobSeekerAuthenticated::class])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
-Route::put('/profile', [ProfileController::class, 'update'])
-    ->name('profile.update');
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+});
 
 // Fitur Mengelola Percakapan & Pesan (SCRUM-65 / US-06)
 Route::middleware(['auth', 'role:pencari_kerja,penyedia_pekerjaan'])

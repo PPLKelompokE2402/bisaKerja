@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\JobVacancy;
 use App\Models\Lamaran;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -42,13 +44,26 @@ class JobApplicationController extends Controller
     /**
      * Menyimpan pengajuan lamaran ke tabel lamaran.
      */
-    public function store(Request $request, $id)
+    public function store(Request $request, int|string $id): JsonResponse|RedirectResponse
     {
         $user = Auth::user();
 
         if (! $user) {
             return redirect()->route('login')
                 ->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        if ($user->status_akun !== 'aktif') {
+            $message = $this->inactiveAccountMessage($user);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                    'status_akun' => $user->status_akun,
+                ], 403);
+            }
+
+            return redirect()->route('jobs.apply', $id)->with('error', $message);
         }
 
         $job = $this->availableVacancy($id);
@@ -146,5 +161,16 @@ class JobApplicationController extends Controller
                     ->where('status_akun', 'aktif');
             })
             ->findOrFail($id);
+    }
+
+    private function inactiveAccountMessage(User $user): string
+    {
+        return match ($user->status_akun) {
+            'belum_lengkap' => 'Lengkapi profil Anda sebelum mengirim lamaran pekerjaan.',
+            'menunggu_verifikasi' => 'Akun Anda masih menunggu verifikasi Admin. Anda dapat melamar setelah akun aktif.',
+            'ditolak' => 'Akun Anda ditolak oleh Admin. Hubungi Admin sebelum mengirim lamaran.',
+            'ditangguhkan' => 'Akun Anda sedang ditangguhkan dan tidak dapat mengirim lamaran.',
+            default => 'Hanya akun Pencari Kerja yang aktif yang dapat mengirim lamaran.',
+        };
     }
 }

@@ -14,14 +14,7 @@
         @stack('scripts')
     </head>
     <body class="min-h-screen bg-white font-sans text-gray-900 antialiased" {!! $bodyAttributes !!}>
-        <header class="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 lg:px-12">
-            <a href="{{ route('home') }}" class="text-xl font-semibold text-brand-700">bisaKerja</a>
-            <div class="flex items-center gap-4">
-                <span class="hidden rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800 sm:inline-block">Pemberi Kerja</span>
-                <span class="text-sm text-gray-600">{{ auth()->user()?->nama ?? 'Pemberi Kerja' }}</span>
-                @include('components.logout-form', ['buttonClass' => 'rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50'])
-            </div>
-        </header>
+        <x-app-header />
 
         <div class="flex min-h-[calc(100vh-4rem)]">
             <aside class="hidden w-64 shrink-0 border-r border-gray-200 bg-white px-5 py-6 md:block" aria-label="Navigasi penyedia pekerjaan">
@@ -81,6 +74,12 @@
                     <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'font-semibold text-brand-800' : 'text-gray-600' }}">Chat</a>
                     <a href="{{ route('provider.biodata') }}" class="{{ request()->routeIs('provider.biodata', 'provider.profile.*') ? 'font-semibold text-brand-800' : 'text-gray-600' }}">Profil</a>
                 </nav>
+
+                @if (session('error'))
+                    <div class="mb-6 rounded-lg border border-red-300 bg-white px-4 py-3 text-sm text-red-800" role="alert">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
                 @if (session('status'))
                     <div class="mb-6 rounded-lg border border-brand-600/30 bg-white px-4 py-3 text-sm text-brand-800" role="status">

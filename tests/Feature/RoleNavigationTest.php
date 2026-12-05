@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Tests\TestCase;
 
 class RoleNavigationTest extends TestCase
@@ -24,6 +25,10 @@ class RoleNavigationTest extends TestCase
             ->get(route('home'))
             ->assertRedirectToRoute('jobs.index');
 
+        $this->actingAs($this->userWithRole('pencari_kerja'))
+            ->get(route('home', ['view' => 'pelamar-saya']))
+            ->assertRedirectToRoute('jobs.index');
+
         $this->actingAs($this->userWithRole('penyedia_pekerjaan'))
             ->get(route('home'))
             ->assertOk()
@@ -34,6 +39,10 @@ class RoleNavigationTest extends TestCase
         $this->actingAs($this->userWithRole('admin'))
             ->get(route('home'))
             ->assertRedirectToRoute('admin.dashboard');
+
+        $this->actingAs($this->userWithRole('admin'))
+            ->get(route('home', ['view' => 'pelamar-saya']))
+            ->assertRedirectToRoute('admin.dashboard');
     }
 
     public function test_seeker_application_entry_is_limited_to_job_seekers(): void
@@ -43,14 +52,29 @@ class RoleNavigationTest extends TestCase
         $this->actingAs($this->userWithRole('pencari_kerja'))
             ->get(route('seeker.applications'))
             ->assertOk()
-            ->assertViewIs('seeker.applications-entry')
-            ->assertSee(route('home'), false);
+            ->assertViewIs('seeker.applications')
+            ->assertSee(route('jobs.index'), false);
 
         foreach (['penyedia_pekerjaan', 'admin'] as $role) {
             $this->actingAs($this->userWithRole($role))
                 ->get(route('seeker.applications'))
                 ->assertForbidden();
         }
+    }
+
+    public function test_provider_applicants_page_is_rendered_directly_without_the_intermediate_fetch(): void
+    {
+        $response = $this->actingAs($this->userWithRole('penyedia_pekerjaan'))
+            ->get(route('home', ['view' => 'pelamar-saya']))
+            ->assertOk()
+            ->assertViewIs('provider.applicants')
+            ->assertSee('Pelamar Saya')
+            ->assertSee('provider-applicants.js')
+            ->assertSee('applicants-loading')
+            ->assertDontSee('provider-navigation.js')
+            ->assertDontSee('document.write');
+
+        $this->assertStringContainsString('aria-current="page"', $response->getContent());
     }
 
     public function test_landing_navigation_does_not_link_to_another_roles_pages(): void
@@ -80,6 +104,7 @@ class RoleNavigationTest extends TestCase
     public function test_web_logout_clears_the_authenticated_session(): void
     {
         $this->actingAs($this->userWithRole('penyedia_pekerjaan'))
+            ->withoutMiddleware(VerifyCsrfToken::class)
             ->post(route('logout'))
             ->assertRedirectToRoute('login');
 

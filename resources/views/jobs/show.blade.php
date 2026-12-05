@@ -76,24 +76,46 @@
 
         <!-- Tombol Lamaran & Chat -->
         <div class="pt-4 border-t flex items-center justify-end gap-3">
-            @auth
-                @if (auth()->user()->role === 'pencari_kerja')
-                    <form method="POST" action="{{ route('chat.start') }}">
-                        @csrf
-                        <input type="hidden" name="id_lowongan" value="{{ $job->id_lowongan }}">
-                        <button type="submit"
-                            class="inline-block border border-emerald-700 text-emerald-700 hover:bg-emerald-50 font-semibold px-5 py-2.5 rounded-lg transition">
-                            Chat Pemberi Kerja
-                        </button>
-                    </form>
+            @if (auth()->check() && auth()->user()->role === 'pencari_kerja')
+                <form method="POST" action="{{ route('chat.start') }}">
+                    @csrf
+                    <input type="hidden" name="id_lowongan" value="{{ $job->id_lowongan }}">
+                    <button type="submit"
+                        class="inline-block border border-emerald-700 text-emerald-700 hover:bg-emerald-50 font-semibold px-5 py-2.5 rounded-lg transition">
+                        Chat Pemberi Kerja
+                    </button>
+                </form>
+                @if (auth()->user()->status_akun === 'aktif')
+                    <a href="{{ route('jobs.apply', $job->id_lowongan) }}"
+                       class="inline-block bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+                        Lamar Sekarang
+                    </a>
+                @else
+                    <div class="w-full rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+                        @switch (auth()->user()->status_akun)
+                            @case ('belum_lengkap')
+                                Lengkapi profil Anda sebelum mengirim lamaran.
+                                <a href="{{ route('profile.edit') }}" class="font-semibold underline">Lengkapi profil</a>
+                                @break
+                            @case ('menunggu_verifikasi')
+                                Akun Anda sedang menunggu verifikasi Admin. Anda dapat melamar setelah akun aktif.
+                                @break
+                            @case ('ditolak')
+                                Akun Anda ditolak oleh Admin. Hubungi Admin sebelum mengirim lamaran.
+                                @break
+                            @default
+                                Akun Anda belum dapat mengirim lamaran. Silakan hubungi Admin.
+                        @endswitch
+                    </div>
                 @endif
-            @endauth
-
-            <a href="{{ route('jobs.apply', $job->id_lowongan) }}"
-               class="inline-block bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-6 py-2.5 rounded-lg transition">
-                Lamar Sekarang
-            </a>
-
+            @elseif (auth()->guest())
+                <a href="{{ route('login') }}"
+                   class="inline-block border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold px-6 py-2.5 rounded-lg transition">
+                    Masuk sebagai Pencari Kerja untuk melamar
+                </a>
+            @else
+                <p class="text-sm text-gray-600">Fitur lamaran hanya tersedia untuk Pencari Kerja dengan akun aktif.</p>
+            @endif
         </div>
 
     </div>

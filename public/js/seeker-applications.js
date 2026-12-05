@@ -1,10 +1,6 @@
 (() => {
     const root = document.body;
     const token = sessionStorage.getItem('auth_token');
-    if (!token) {
-        window.location.assign(root.dataset.login);
-        return;
-    }
     const element = (id) => document.getElementById(`seeker-${id}`);
     const params = new URLSearchParams(window.location.search);
     const positivePage = (value) => Math.max(1, Number.parseInt(value, 10) || 1);
@@ -15,6 +11,7 @@
     const numberFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
     const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
     let request;
+    let loadingTimer;
     let loaded = false;
     let disposed = false;
 
@@ -78,16 +75,28 @@
         const current = new AbortController();
         request = current;
         element('loading').textContent = loaded ? 'Memperbarui status lamaran...' : 'Memuat status lamaran...';
-        element('loading').hidden = false;
+        window.clearTimeout(loadingTimer);
+        loadingTimer = window.setTimeout(() => {
+            if (request === current) element('loading').hidden = false;
+        }, 300);
         element('error').hidden = true;
         for (const key of keys) element(key).setAttribute('aria-busy', 'true');
         try {
             const query = new URLSearchParams({ applications_page: pages.applications, history_page: pages.history });
             let response;
             try {
+                const headers = {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                };
+                if (token) {
+                    headers.Authorization = `Bearer ${token}`;
+                }
                 response = await fetch(`${root.dataset.endpoint}?${query}`, {
-                    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-                    signal: current.signal, cache: 'no-store',
+                    headers,
+                    credentials: 'same-origin',
+                    signal: current.signal,
+                    cache: 'no-store',
                 });
             } catch (error) {
                 if (error.name === 'AbortError') throw error;
@@ -127,6 +136,7 @@
         } finally {
             if (request === current) {
                 request = null;
+                window.clearTimeout(loadingTimer);
                 element('loading').hidden = true;
                 for (const key of keys) element(key).setAttribute('aria-busy', 'false');
             }
