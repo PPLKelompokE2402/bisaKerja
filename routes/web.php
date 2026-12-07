@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminVerificationController;
+use App\Http\Controllers\ApplicantDecisionController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Employer\JobVacancyController;
 use App\Http\Controllers\Employer\JobVacancyStatusController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\UlasanController;
+use App\Http\Controllers\WorkStatusController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
 use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
@@ -293,3 +295,30 @@ Route::middleware(['auth', 'role:penyedia_pekerjaan'])
 Route::middleware(['auth', 'role:pencari_kerja'])
     ->get('/ulasan-saya', [UlasanController::class, 'received'])
     ->name('seeker.reviews.index');
+
+// Fitur Penerimaan & Penolakan Pelamar (Penyedia Pekerjaan)
+Route::middleware(['auth', 'role:penyedia_pekerjaan'])
+    ->prefix('lamaran')
+    ->name('provider.applications.')
+    ->group(function () {
+        Route::get('/{lamaran}', [ApplicantDecisionController::class, 'show'])
+            ->whereNumber('lamaran')
+            ->name('show');
+
+        Route::post('/{lamaran}/terima', [ApplicantDecisionController::class, 'accept'])
+            ->whereNumber('lamaran')
+            ->name('accept');
+
+        Route::post('/{lamaran}/tolak', [ApplicantDecisionController::class, 'reject'])
+            ->whereNumber('lamaran')
+            ->name('reject');
+
+        // Fitur Update Status Pekerjaan (US-11 — Penyedia Pekerjaan)
+        Route::post('/{lamaran}/mulai-pekerjaan', [WorkStatusController::class, 'start'])
+            ->whereNumber('lamaran')
+            ->name('work.start');
+
+        Route::post('/{lamaran}/selesaikan-pekerjaan', [WorkStatusController::class, 'complete'])
+            ->whereNumber('lamaran')
+            ->name('work.complete');
+    });
