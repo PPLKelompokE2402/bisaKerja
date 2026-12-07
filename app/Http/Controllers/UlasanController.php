@@ -180,4 +180,56 @@ class UlasanController extends Controller
             ->route('ulasan.index')
             ->with('status', 'Ulasan pekerja berhasil disimpan.');
     }
+
+    /**
+     * Display the specified review detail for its provider author.
+     */
+    public function show(Ulasan $ulasan): View
+    {
+        Gate::authorize('view', $ulasan);
+
+        $ulasan->load([
+            'penerimaUlasan:id_pengguna,nama,foto_profil,keahlian,alamat',
+            'pemberiUlasan:id_pengguna,nama,nama_usaha',
+            'lamaran:id_lamaran,id_lowongan,id_pencari,status_lamaran,status_pekerjaan,tanggal_lamaran,tanggal_selesai',
+            'lamaran.lowongan:id_lowongan,judul,lokasi,upah,waktu_pekerjaan',
+        ]);
+
+        return view('ulasan.show', compact('ulasan'));
+    }
+
+    /**
+     * Show the form for editing the specified review.
+     */
+    public function edit(Ulasan $ulasan): View
+    {
+        Gate::authorize('update', $ulasan);
+
+        $ulasan->load([
+            'penerimaUlasan:id_pengguna,nama,foto_profil,keahlian',
+            'lamaran:id_lamaran,id_lowongan,id_pencari,tanggal_selesai',
+            'lamaran.lowongan:id_lowongan,judul,lokasi,waktu_pekerjaan',
+        ]);
+
+        return view('ulasan.edit', compact('ulasan'));
+    }
+
+    /**
+     * Update the specified review in the database.
+     */
+    public function update(UpdateUlasanRequest $request, Ulasan $ulasan): RedirectResponse
+    {
+        Gate::authorize('update', $ulasan);
+
+        $validated = $request->validated();
+
+        $ulasan->update([
+            'rating' => (int) $validated['rating'],
+            'komentar' => $validated['komentar'],
+        ]);
+
+        return redirect()
+            ->route('ulasan.show', $ulasan)
+            ->with('status', 'Ulasan berhasil diperbarui.');
+    }
 }
