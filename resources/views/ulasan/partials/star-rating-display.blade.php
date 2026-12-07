@@ -29,3 +29,4 @@
         <span class="text-xs font-semibold text-gray-700">{{ $rating }}/5</span>
     @endif
 </div>
+
