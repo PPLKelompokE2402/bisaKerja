@@ -232,4 +232,18 @@ class UlasanController extends Controller
             ->route('ulasan.show', $ulasan)
             ->with('status', 'Ulasan berhasil diperbarui.');
     }
+
+    /**
+     * Remove the specified review from storage without deleting related records.
+     */
+    public function destroy(Ulasan $ulasan): RedirectResponse
+    {
+        Gate::authorize('delete', $ulasan);
+
+        $ulasan->delete();
+
+        return redirect()
+            ->route('ulasan.index')
+            ->with('status', 'Ulasan berhasil dihapus.');
+    }
 }
