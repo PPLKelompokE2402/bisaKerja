@@ -288,3 +288,8 @@ Route::middleware(['auth', 'role:penyedia_pekerjaan'])
             ->whereNumber('ulasan')
             ->name('destroy');
     });
+
+// Fitur Ulasan Pekerja (US-09) — Pencari Kerja (Read-Only)
+Route::middleware(['auth', 'role:pencari_kerja'])
+    ->get('/ulasan-saya', [UlasanController::class, 'received'])
+    ->name('seeker.reviews.index');
