@@ -59,4 +59,3 @@ class UlasanFactory extends Factory
         ];
     }
 }
-
