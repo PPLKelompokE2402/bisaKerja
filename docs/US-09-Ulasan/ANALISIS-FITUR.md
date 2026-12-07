@@ -41,3 +41,4 @@ Berdasarkan pemeriksaan model `App\Models\Lamaran`, `SeekerApplicationController
    - Satu lamaran hanya boleh memiliki satu ulasan dari Penyedia terkait (`uq_ulasan_lamaran_pemberi` pada `id_lamaran` + `id_pemberi_ulasan`), dijaga pada level logika aplikasi dan constraint database.
 4. **Integritas Data saat Delete:**
    - Menghapus ulasan hanya menghapus baris pada tabel `ulasan` tanpa menghapus atau mengubah baris di tabel `lamaran`, `lowongan`, maupun `pengguna`.
+

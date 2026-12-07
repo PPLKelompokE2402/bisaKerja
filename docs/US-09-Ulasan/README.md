@@ -27,3 +27,4 @@ Fitur ini memungkinkan pengguna dengan peran **Penyedia Pekerjaan** (`penyedia_p
 | **Read (Pekerja)** | Pencari Kerja | Melihat rata-rata rating dan daftar ulasan yang diterimanya (*read-only*, tanpa akses ubah/hapus). |
 | **Update** | Penyedia Pekerjaan | Mengubah rating dan komentar pada ulasan yang dibuat oleh dirinya sendiri. |
 | **Delete** | Penyedia Pekerjaan | Menghapus ulasan miliknya dengan dialog konfirmasi tanpa memengaruhi data lamaran, lowongan, maupun pengguna. |
+

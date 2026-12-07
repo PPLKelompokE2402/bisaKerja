@@ -62,3 +62,4 @@ ulasan (Ulasan)
 Migration `2026_12_07_000001_create_ulasan_table.php` memeriksa keberadaan tabel `ulasan` serta kolom-kolom utamanya (`Schema::hasTable` dan `Schema::hasColumn`) agar:
 1. Tidak menimpa atau merusak tabel `ulasan` yang sudah tersedia pada MySQL `bisaKerja-db2`.
 2. Tetap membentuk skema `ulasan` secara identik pada SQLite `:memory:` saat menjalankan automated testing PHPUnit.
+
