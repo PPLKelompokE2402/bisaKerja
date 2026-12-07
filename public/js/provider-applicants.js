@@ -10,9 +10,22 @@
     const element = (id) => document.getElementById(`applicants-${id}`);
     const form = element('filters');
     const dialog = element('detail');
+    const confirmDialog = element('confirm-dialog');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const detailPageTemplate = root.dataset.detailPageTemplate || '';
+    const acceptUrlTemplate = root.dataset.acceptUrlTemplate || '';
+    const rejectUrlTemplate = root.dataset.rejectUrlTemplate || '';
+    const startWorkUrlTemplate = root.dataset.startWorkUrlTemplate || '';
+    const completeWorkUrlTemplate = root.dataset.completeWorkUrlTemplate || '';
     const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
     const params = new URLSearchParams(window.location.search);
     const validStatuses = ['menunggu', 'diterima', 'ditolak'];
+    const workStatusLabels = {
+        belum_mulai: 'Belum Mulai',
+        berlangsung: 'Berlangsung',
+        selesai: 'Selesai',
+        dibatalkan: 'Dibatalkan',
+    };
     element('search').value = params.get('search') || '';
     element('status').value = validStatuses.includes(params.get('status')) ? params.get('status') : '';
     let search = element('search').value;
@@ -22,8 +35,38 @@
     let listLoadingTimer;
     let detailRequest;
     let selectedId;
+    let selectedApplication;
+    let pendingDecision;
+    let statusFieldValue;
+    let workStatusFieldValue;
     let cvExtension = 'pdf';
     let photoUrl;
+
+    const workBadge = (rawStatus) => {
+        const normalized = rawStatus || 'belum_mulai';
+        const span = document.createElement('span');
+        span.classList.add('applicants-badge');
+        if (Object.hasOwn(workStatusLabels, normalized)) {
+            span.classList.add(`applicants-badge-${normalized}`);
+        }
+        span.textContent = workStatusLabels[normalized] || normalized;
+        return span;
+    };
+
+    const syncActionButtons = (appStatus, rawWorkStatus) => {
+        const workStatus = rawWorkStatus || 'belum_mulai';
+        if (element('decision-actions')) {
+            element('decision-actions').hidden = appStatus !== 'menunggu';
+        }
+        if (element('work-actions') && element('start-work') && element('complete-work')) {
+            const isAccepted = appStatus === 'diterima';
+            const canStart = isAccepted && workStatus === 'belum_mulai';
+            const canComplete = isAccepted && workStatus === 'berlangsung';
+            element('start-work').hidden = !canStart;
+            element('complete-work').hidden = !canComplete;
+            element('work-actions').hidden = !(canStart || canComplete);
+        }
+    };
 
     const dateLabel = (value) => value
         ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(value))
@@ -131,13 +174,14 @@
     };
 
     const detailField = (label, value) => {
-        if (value === null || value === undefined || value === '') return;
+        if (value === null || value === undefined || value === '') return null;
         const dt = document.createElement('dt');
         const dd = document.createElement('dd');
         dt.textContent = label;
         if (value instanceof Node) dd.append(value);
         else dd.textContent = value;
         element('detail-fields').append(dt, dd);
+        return dd;
     };
     const clearPhoto = () => {
         if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -150,16 +194,22 @@
         detailRequest = new AbortController();
         const request = detailRequest;
         selectedId = id;
+        selectedApplication = null;
+        statusFieldValue = null;
+        workStatusFieldValue = null;
         cvExtension = 'pdf';
         clearPhoto();
         element('detail-content').hidden = true;
         element('detail-loading').hidden = false;
         element('detail-error').hidden = true;
+        if (element('action-feedback')) element('action-feedback').hidden = true;
+        syncActionButtons(null, null);
         element('cv').hidden = true;
         if (!dialog.open) dialog.showModal();
         try {
             const { data } = await api(`${endpoint}/${id}`, request.signal);
             if (request.signal.aborted) return;
+            selectedApplication = data;
             element('detail-fields').replaceChildren();
             const applicant = data.pelamar;
             cvExtension = applicant.cv_extension || 'pdf';
@@ -171,15 +221,17 @@
             detailField('Nomor telepon', applicant.nomor_telepon);
             detailField('Pekerjaan', data.pekerjaan);
             detailField('Tanggal melamar', dateLabel(data.tanggal_melamar));
-            detailField('Status', badge(data));
+            statusFieldValue = detailField('Status', badge(data));
             detailField('Pesan lamaran', data.pesan_lamaran);
-            detailField('Status pekerjaan', data.status_pekerjaan === 'selesai'
-                ? badge({ status: 'selesai', status_label: 'Selesai' })
-                : data.status_pekerjaan);
+            workStatusFieldValue = detailField('Status pekerjaan', workBadge(data.status_pekerjaan));
             detailField('Tentang pelamar', applicant.deskripsi_diri);
             detailField('Keahlian', applicant.keahlian);
             detailField('Pengalaman kerja', applicant.pengalaman_kerja);
             element('cv').hidden = !applicant.has_cv;
+            if (element('full-detail') && detailPageTemplate) {
+                element('full-detail').href = detailPageTemplate.replace('__ID__', id);
+            }
+            syncActionButtons(data.status, data.status_pekerjaan);
             element('detail-content').hidden = false;
             element('detail-loading').hidden = true;
             if (applicant.has_photo) {
@@ -225,6 +277,158 @@
     });
     element('close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => { detailRequest?.abort(); clearPhoto(); });
+
+    const openDecisionConfirm = (decision) => {
+        if (!selectedId || !selectedApplication || !confirmDialog) return;
+        pendingDecision = decision;
+        const applicantName = selectedApplication.pelamar?.nama || 'pelamar ini';
+        const jobTitle = selectedApplication.pekerjaan || 'lowongan ini';
+        const submitBtn = element('confirm-submit');
+
+        if (decision === 'accept') {
+            element('confirm-title').textContent = 'Konfirmasi Penerimaan Pelamar';
+            element('confirm-message').textContent = `Apakah Anda yakin ingin menerima ${applicantName} untuk pekerjaan "${jobTitle}"?`;
+            submitBtn.textContent = 'Ya, Terima Pelamar';
+            submitBtn.className = 'applicants-button applicants-button-success';
+        } else if (decision === 'reject') {
+            element('confirm-title').textContent = 'Konfirmasi Penolakan Pelamar';
+            element('confirm-message').textContent = `Apakah Anda yakin ingin menolak lamaran ${applicantName} untuk pekerjaan "${jobTitle}"?`;
+            submitBtn.textContent = 'Ya, Tolak Pelamar';
+            submitBtn.className = 'applicants-button applicants-button-danger';
+        } else if (decision === 'start-work') {
+            element('confirm-title').textContent = 'Konfirmasi Mulai Pekerjaan';
+            element('confirm-message').textContent = `Apakah Anda yakin ingin memulai pekerjaan "${jobTitle}" bersama ${applicantName}?`;
+            submitBtn.textContent = 'Ya, Mulai Pekerjaan';
+            submitBtn.className = 'applicants-button applicants-button-success';
+        } else {
+            element('confirm-title').textContent = 'Konfirmasi Penyelesaian Pekerjaan';
+            element('confirm-message').textContent = `Apakah Anda yakin pekerjaan "${jobTitle}" oleh ${applicantName} sudah selesai?`;
+            submitBtn.textContent = 'Ya, Tandai Selesai';
+            submitBtn.className = 'applicants-button applicants-button-success';
+        }
+
+        if (typeof confirmDialog.showModal === 'function') {
+            confirmDialog.showModal();
+        } else if (window.confirm(element('confirm-message').textContent)) {
+            submitDecision();
+        }
+    };
+
+    const submitDecision = async () => {
+        if (!selectedId || !pendingDecision) return;
+        const urlMap = {
+            accept: acceptUrlTemplate,
+            reject: rejectUrlTemplate,
+            'start-work': startWorkUrlTemplate,
+            'complete-work': completeWorkUrlTemplate,
+        };
+        const urlTemplate = urlMap[pendingDecision] || '';
+        if (!urlTemplate) return;
+
+        const acceptBtn = element('accept');
+        const rejectBtn = element('reject');
+        const startWorkBtn = element('start-work');
+        const completeWorkBtn = element('complete-work');
+        const confirmBtn = element('confirm-submit');
+        if (acceptBtn) acceptBtn.disabled = true;
+        if (rejectBtn) rejectBtn.disabled = true;
+        if (startWorkBtn) startWorkBtn.disabled = true;
+        if (completeWorkBtn) completeWorkBtn.disabled = true;
+        if (confirmBtn) confirmBtn.disabled = true;
+        element('detail-error').hidden = true;
+        if (element('action-feedback')) element('action-feedback').hidden = true;
+
+        try {
+            const response = await fetch(urlTemplate.replace('__ID__', selectedId), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (response.status === 401) {
+                window.location.assign(root.dataset.login);
+                return;
+            }
+
+            const payload = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                if (response.status === 422) {
+                    syncActionButtons(payload.status_lamaran ?? selectedApplication?.status, payload.status_pekerjaan ?? selectedApplication?.status_pekerjaan);
+                    load();
+                }
+                throw new Error(payload.message || 'Tindakan gagal diproses. Silakan coba lagi.');
+            }
+
+            if (payload.data) {
+                if (statusFieldValue) {
+                    statusFieldValue.replaceChildren(badge(payload.data));
+                }
+                selectedApplication.status = payload.data.status;
+                selectedApplication.status_label = payload.data.status_label;
+
+                if (Object.hasOwn(payload.data, 'status_pekerjaan')) {
+                    selectedApplication.status_pekerjaan = payload.data.status_pekerjaan;
+                    if (workStatusFieldValue) {
+                        workStatusFieldValue.replaceChildren(workBadge(payload.data.status_pekerjaan));
+                    }
+                }
+            }
+
+            syncActionButtons(selectedApplication.status, selectedApplication.status_pekerjaan);
+
+            const successText = payload.message || 'Status berhasil diperbarui.';
+            if (element('action-feedback')) {
+                element('action-feedback').textContent = successText;
+                element('action-feedback').hidden = false;
+            }
+            if (element('page-feedback')) {
+                element('page-feedback').textContent = successText;
+                element('page-feedback').hidden = false;
+            }
+
+            load();
+        } catch (error) {
+            element('detail-error').textContent = error.message || 'Tindakan gagal diproses. Silakan coba lagi.';
+            element('detail-error').hidden = false;
+        } finally {
+            if (acceptBtn) acceptBtn.disabled = false;
+            if (rejectBtn) rejectBtn.disabled = false;
+            if (startWorkBtn) startWorkBtn.disabled = false;
+            if (completeWorkBtn) completeWorkBtn.disabled = false;
+            if (confirmBtn) confirmBtn.disabled = false;
+            pendingDecision = null;
+        }
+    };
+
+    if (element('accept')) {
+        element('accept').addEventListener('click', () => openDecisionConfirm('accept'));
+    }
+    if (element('reject')) {
+        element('reject').addEventListener('click', () => openDecisionConfirm('reject'));
+    }
+    if (element('start-work')) {
+        element('start-work').addEventListener('click', () => openDecisionConfirm('start-work'));
+    }
+    if (element('complete-work')) {
+        element('complete-work').addEventListener('click', () => openDecisionConfirm('complete-work'));
+    }
+    if (element('confirm-cancel') && confirmDialog) {
+        element('confirm-cancel').addEventListener('click', () => {
+            pendingDecision = null;
+            confirmDialog.close();
+        });
+    }
+    if (element('confirm-submit') && confirmDialog) {
+        element('confirm-submit').addEventListener('click', () => {
+            confirmDialog.close();
+            submitDecision();
+        });
+    }
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         search = element('search').value.trim();

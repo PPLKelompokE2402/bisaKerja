@@ -5,7 +5,15 @@
     <script src="{{ asset('js/provider-applicants.js') }}" defer></script>
 @endPushOnce
 <x-layouts.employer title="Pelamar Saya">
-    <div class="applicants-page mx-auto max-w-5xl" data-applicants data-endpoint="{{ route('provider.applicants.index') }}" data-login="{{ route('login') }}">
+    <div class="applicants-page mx-auto max-w-5xl"
+         data-applicants
+         data-endpoint="{{ route('provider.applicants.index') }}"
+         data-login="{{ route('login') }}"
+         data-detail-page-template="{{ route('provider.applications.show', ['lamaran' => '__ID__']) }}"
+         data-accept-url-template="{{ route('provider.applications.accept', ['lamaran' => '__ID__']) }}"
+         data-reject-url-template="{{ route('provider.applications.reject', ['lamaran' => '__ID__']) }}"
+         data-start-work-url-template="{{ route('provider.applications.work.start', ['lamaran' => '__ID__']) }}"
+         data-complete-work-url-template="{{ route('provider.applications.work.complete', ['lamaran' => '__ID__']) }}">
         <nav class="mb-6 flex gap-4 text-sm md:hidden" aria-label="Navigasi penyedia pekerjaan">
             <a href="{{ route('home') }}" class="text-brand-700">Beranda</a>
             <a href="{{ route('employer.vacancies.index') }}" class="text-brand-700">Lowongan saya</a>
@@ -14,6 +22,7 @@
         <div class="applicants-content">
             <h1>Pelamar Saya</h1>
             <p class="applicants-subtitle">Pantau pelamar dan perkembangan lamaran pada lowongan Anda.</p>
+            <div id="applicants-page-feedback" class="applicants-feedback" role="status" hidden></div>
             <section class="applicants-summary" aria-label="Ringkasan seluruh lamaran">
                 @foreach (['total' => 'Total Pelamar', 'menunggu' => 'Lamaran Menunggu', 'diterima' => 'Lamaran Diterima', 'ditolak' => 'Lamaran Ditolak'] as $key => $label)
                     <article class="applicants-stat">
@@ -73,10 +82,30 @@
         </div>
         <p id="applicants-detail-loading" role="status">Memuat detail pelamar...</p>
         <p id="applicants-detail-error" class="applicants-error" role="alert" hidden></p>
+        <div id="applicants-action-feedback" class="applicants-feedback" role="status" hidden></div>
         <div id="applicants-detail-content" hidden>
             <img id="applicants-photo" alt="Foto profil pelamar" width="80" height="80" hidden>
             <dl id="applicants-detail-fields"></dl>
-            <button id="applicants-cv" type="button" class="applicants-button" hidden>Unduh CV</button>
+            <div id="applicants-detail-actions" class="applicants-detail-actions">
+                <button id="applicants-cv" type="button" class="applicants-button" hidden>Unduh CV</button>
+                <a id="applicants-full-detail" href="#" class="applicants-button applicants-button-secondary">Buka Halaman Detail</a>
+                <div id="applicants-decision-actions" class="applicants-decision-actions" hidden>
+                    <button id="applicants-accept" type="button" class="applicants-button applicants-button-success">Terima Pelamar</button>
+                    <button id="applicants-reject" type="button" class="applicants-button applicants-button-danger">Tolak Pelamar</button>
+                </div>
+                <div id="applicants-work-actions" class="applicants-decision-actions" hidden>
+                    <button id="applicants-start-work" type="button" class="applicants-button applicants-button-secondary" hidden>Mulai Pekerjaan</button>
+                    <button id="applicants-complete-work" type="button" class="applicants-button applicants-button-success" hidden>Tandai Pekerjaan Selesai</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="applicants-confirm-dialog" class="applicants-confirm-dialog" aria-labelledby="applicants-confirm-title">
+        <h3 id="applicants-confirm-title">Konfirmasi Keputusan</h3>
+        <p id="applicants-confirm-message"></p>
+        <div class="applicants-confirm-actions">
+            <button id="applicants-confirm-cancel" type="button" class="applicants-button applicants-button-secondary">Batal</button>
+            <button id="applicants-confirm-submit" type="button" class="applicants-button">Ya, Lanjutkan</button>
         </div>
     </dialog>
     </div>

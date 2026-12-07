@@ -30,7 +30,10 @@
 .applicants-badge-menunggu { background: #fff8cc; color: #876300; border-color: #e9dfa5; }
 .applicants-badge-diterima { background: #d9fbe0; color: #14632d; border-color: #bce7c6; }
 .applicants-badge-ditolak { background: #ffe2e3; color: #b5222b; border-color: #f0c3c6; }
-.applicants-badge-selesai { background: #d6f5ff; color: #176784; border-color: #b9e2ee; }
+.applicants-badge-selesai { background: #d9fbe0; color: #14632d; border-color: #bce7c6; }
+.applicants-badge-belum_mulai { background: #f3f4f6; color: #4b5563; border-color: #d1d5db; }
+.applicants-badge-berlangsung { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.applicants-badge-dibatalkan { background: #ffe2e3; color: #b5222b; border-color: #f0c3c6; }
 .applicants-empty { padding: 45px 24px; text-align: center; color: #718477; }
 .applicants-empty h2 { color: #285d43; font-size: 18px; margin-top: 0; }
 .applicants-pagination { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
@@ -48,5 +51,18 @@
 .applicants-detail dt { color: #718477; }
 .applicants-detail dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .applicants-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.applicants-button-success { background: #1d704f; border-color: #1d704f; color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.applicants-button-success:hover { background: #175b40; }
+.applicants-button-danger { background: #b5222b; border-color: #b5222b; color: #fff; }
+.applicants-button-danger:hover { background: #931a22; }
+.applicants-feedback { background: #ecfdf5; color: #14632d; border: 1px solid #bce7c6; border-radius: 10px; padding: 12px 16px; margin: 14px 0; line-height: 1.5; font-weight: 600; }
+.applicants-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e0e6e2; }
+.applicants-detail-actions a.applicants-button { text-decoration: none; display: inline-flex; align-items: center; }
+.applicants-decision-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.applicants-confirm-dialog { margin: auto; border: 1px solid #dfe7e1; border-radius: 16px; padding: 24px; width: min(440px, calc(100% - 28px)); color: #303a34; background: #fff; }
+.applicants-confirm-dialog::backdrop { background: rgb(19 46 30 / 45%); }
+.applicants-confirm-dialog h3 { margin: 0; font-size: 18px; color: #1d704f; }
+.applicants-confirm-dialog p { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #4a5950; }
+.applicants-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 @media (max-width: 1000px) { .applicants-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .applicants-scroll-hint { display: block; } }
-@media (max-width: 640px) { .applicants-stat { padding: 16px; } .applicants-summary { gap: 10px; } .applicants-filters > div { flex: 1 1 100%; } .applicants-detail dl { grid-template-columns: 1fr; gap: 5px; } .applicants-detail dd { margin-bottom: 12px; } }
+@media (max-width: 640px) { .applicants-stat { padding: 16px; } .applicants-summary { gap: 10px; } .applicants-filters > div { flex: 1 1 100%; } .applicants-detail dl { grid-template-columns: 1fr; gap: 5px; } .applicants-detail dd { margin-bottom: 12px; } .applicants-decision-actions { margin-left: 0; width: 100%; } }
