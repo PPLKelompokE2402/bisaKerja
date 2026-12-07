@@ -246,4 +246,33 @@ class UlasanController extends Controller
             ->route('ulasan.index')
             ->with('status', 'Ulasan berhasil dihapus.');
     }
+
+    /**
+     * Display read-only reviews received by the authenticated worker.
+     */
+    public function received(Request $request): View
+    {
+        Gate::authorize('viewReceived', Ulasan::class);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $reviewsQuery = Ulasan::query()->receivedByWorker($user);
+        $totalReviews = (clone $reviewsQuery)->count();
+        $averageRating = $totalReviews > 0
+            ? round((float) (clone $reviewsQuery)->avg('rating'), 1)
+            : null;
+
+        $reviews = $reviewsQuery
+            ->with([
+                'pemberiUlasan:id_pengguna,nama,nama_usaha,foto_profil',
+                'lamaran:id_lamaran,id_lowongan,tanggal_selesai',
+                'lamaran.lowongan:id_lowongan,judul,lokasi,waktu_pekerjaan,upah',
+            ])
+            ->orderByDesc('tanggal_ulasan')
+            ->orderByDesc('id_ulasan')
+            ->paginate(10);
+
+        return view('ulasan.received', compact('reviews', 'totalReviews', 'averageRating'));
+    }
 }
