@@ -8,6 +8,7 @@ use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\UlasanController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
 use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
@@ -255,4 +256,35 @@ Route::middleware(['auth', 'role:pencari_kerja,penyedia_pekerjaan'])
         Route::delete('/{percakapan}/pesan/{pesan}', [ChatController::class, 'destroyMessage'])
             ->whereNumber(['percakapan', 'pesan'])
             ->name('messages.destroy');
+    });
+
+// Fitur Ulasan Pekerja (US-09) — Penyedia Pekerjaan
+Route::middleware(['auth', 'role:penyedia_pekerjaan'])
+    ->prefix('ulasan')
+    ->name('ulasan.')
+    ->group(function () {
+        Route::get('/', [UlasanController::class, 'index'])
+            ->name('index');
+
+        Route::get('/buat', [UlasanController::class, 'create'])
+            ->name('create');
+
+        Route::post('/', [UlasanController::class, 'store'])
+            ->name('store');
+
+        Route::get('/{ulasan}', [UlasanController::class, 'show'])
+            ->whereNumber('ulasan')
+            ->name('show');
+
+        Route::get('/{ulasan}/edit', [UlasanController::class, 'edit'])
+            ->whereNumber('ulasan')
+            ->name('edit');
+
+        Route::match(['put', 'patch'], '/{ulasan}', [UlasanController::class, 'update'])
+            ->whereNumber('ulasan')
+            ->name('update');
+
+        Route::delete('/{ulasan}', [UlasanController::class, 'destroy'])
+            ->whereNumber('ulasan')
+            ->name('destroy');
     });
