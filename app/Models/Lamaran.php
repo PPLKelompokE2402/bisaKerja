@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Lamaran extends Model
 {
@@ -56,9 +57,38 @@ class Lamaran extends Model
         return $this->belongsTo(User::class, 'id_pencari', 'id_pengguna');
     }
 
+    /**
+     * Get the review written for this job application.
+     *
+     * @return HasOne<Ulasan, $this>
+     */
+    public function ulasan(): HasOne
+    {
+        return $this->hasOne(Ulasan::class, 'id_lamaran', 'id_lamaran');
+    }
+
+    /**
+     * Determine whether this application is accepted and completed so it can be reviewed.
+     */
+    public function isEligibleForReview(): bool
+    {
+        return $this->status_lamaran === 'diterima'
+            && $this->status_pekerjaan === 'selesai';
+    }
+
     public function scopeForProvider(Builder $query, User $provider): Builder
     {
         return $query->whereHas('lowongan', fn (Builder $vacancies) => $vacancies->where('id_penyedia', $provider->getKey()));
+    }
+
+    /**
+     * Scope accepted and completed applications belonging to a provider.
+     */
+    public function scopeEligibleForReviewByProvider(Builder $query, User $provider): Builder
+    {
+        return $query->forProvider($provider)
+            ->where('status_lamaran', 'diterima')
+            ->where('status_pekerjaan', 'selesai');
     }
 
     protected function casts(): array
