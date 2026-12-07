@@ -22,21 +22,21 @@ class UlasanFactory extends Factory
     {
         return [
             'id_lamaran' => function (array $attributes): int {
-                $provider = isset($attributes['id_pemberi_ulasan'])
-                    ? User::find($attributes['id_pemberi_ulasan'])
-                    : User::factory()->employer()->create();
+                $providerId = is_numeric($attributes['id_pemberi_ulasan'] ?? null)
+                    ? (int) $attributes['id_pemberi_ulasan']
+                    : (int) User::factory()->employer()->create()->getKey();
 
-                $worker = isset($attributes['id_penerima_ulasan'])
-                    ? User::find($attributes['id_penerima_ulasan'])
-                    : User::factory()->create();
+                $workerId = is_numeric($attributes['id_penerima_ulasan'] ?? null)
+                    ? (int) $attributes['id_penerima_ulasan']
+                    : (int) User::factory()->create()->getKey();
 
                 $vacancy = JobVacancy::factory()->create([
-                    'id_penyedia' => $provider?->getKey() ?? User::factory()->employer()->create()->getKey(),
+                    'id_penyedia' => $providerId,
                 ]);
 
                 $lamaran = Lamaran::factory()->create([
                     'id_lowongan' => $vacancy->getKey(),
-                    'id_pencari' => $worker?->getKey() ?? User::factory()->create()->getKey(),
+                    'id_pencari' => $workerId,
                     'status_lamaran' => 'diterima',
                     'status_pekerjaan' => 'selesai',
                 ]);
@@ -59,3 +59,4 @@ class UlasanFactory extends Factory
         ];
     }
 }
+
