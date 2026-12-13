@@ -202,7 +202,7 @@ class JobSearchTest extends TestCase
     }
 
     /**
-     * Test 9 (Edge Case - Belum Diimplementasi): Filter pencarian berdasarkan batas minimal gaji
+     * Test 9: Filter pencarian berdasarkan batas minimal gaji
      */
     public function test_filter_pencarian_berdasarkan_gaji_minimal(): void
     {
@@ -236,7 +236,7 @@ class JobSearchTest extends TestCase
     }
 
     /**
-     * Test 10 (Negative Case - Validasi Input): Menolak input pencarian yang melebihi batas maksimal 100 karakter
+     * Test 10: Validasi menolak input keyword terlalu panjang (> 100 karakter)
      */
     public function test_validasi_menolak_input_keyword_terlalu_panjang(): void
     {
@@ -246,5 +246,100 @@ class JobSearchTest extends TestCase
 
         $response->assertStatus(302);
         $response->assertSessionHasErrors('keyword');
+    }
+
+    /**
+     * Test 11: Validasi menolak input lokasi terlalu panjang (> 100 karakter)
+     */
+    public function test_validasi_menolak_input_lokasi_terlalu_panjang(): void
+    {
+        $longLocation = str_repeat('b', 150);
+
+        $response = $this->get('/jobs?location=' . $longLocation);
+
+        $response->assertStatus(302);
+        $response->assertSessionHasErrors('location');
+    }
+
+    /**
+     * Test 12 (PBI-04): Pencarian kata kunci mencakup keahlian/deskripsi pekerjaan
+     */
+    public function test_pencarian_kata_kunci_mencakup_deskripsi_pekerjaan(): void
+    {
+        Job::create([
+            'title' => 'Staf Operasional',
+            'company' => 'Resto Sedap',
+            'location' => 'Yogyakarta',
+            'type' => 'Harian',
+            'description' => 'Bertanggung jawab menyetrika seragam dan merapikan taplak meja.',
+            'requirements' => 'Rapi dan disiplin.',
+            'salary_min' => 100000,
+            'salary_max' => 150000,
+        ]);
+
+        Job::create([
+            'title' => 'Staf Kasir',
+            'company' => 'Resto Sedap',
+            'location' => 'Yogyakarta',
+            'type' => 'Harian',
+            'description' => 'Melayani transaksi kasir restoran.',
+            'requirements' => 'Jujur dan teliti.',
+            'salary_min' => 110000,
+            'salary_max' => 160000,
+        ]);
+
+        $response = $this->get('/jobs?keyword=menyetrika');
+
+        $response->assertStatus(200);
+        $response->assertSee('Staf Operasional');
+        $response->assertDontSee('Staf Kasir');
+    }
+
+    /**
+     * Test 13: Pencarian dengan spasi di awal atau akhir (whitespace) tetap menemukan hasil
+     */
+    public function test_pencarian_dengan_spasi_berlebih_tetap_berhasil(): void
+    {
+        Job::create([
+            'title' => 'Fotografer Event',
+            'company' => 'Studio Kilau',
+            'location' => 'Surakarta (Solo)',
+            'type' => 'Freelance',
+            'description' => 'Dokumentasi acara perayaan.',
+            'requirements' => 'Membawa kamera sendiri.',
+            'salary_min' => 300000,
+            'salary_max' => 500000,
+        ]);
+
+        $response = $this->get('/jobs?keyword=%20Fotografer%20&location=%20Surakarta%20');
+
+        $response->assertStatus(200);
+        $response->assertSee('Studio Kilau');
+    }
+
+    /**
+     * Test 14: Pagination mempertahankan parameter filter pencarian (keyword & location)
+     */
+    public function test_pagination_mempertahankan_parameter_pencarian(): void
+    {
+        // Buat 10 lowongan di Bandung agar terbentuk halaman kedua (paginate 9)
+        for ($i = 1; $i <= 10; $i++) {
+            Job::create([
+                'title' => "Kurir Bandung {$i}",
+                'company' => 'Logistik BDG',
+                'location' => 'Bandung',
+                'type' => 'Harian',
+                'description' => 'Antar barang paket.',
+                'requirements' => 'Punya motor.',
+                'salary_min' => 100000,
+                'salary_max' => 150000,
+            ]);
+        }
+
+        $response = $this->get('/jobs?location=Bandung');
+
+        $response->assertStatus(200);
+        // Link pagination halaman 2 harus memuat query string location=Bandung
+        $response->assertSee('location=Bandung');
     }
 }

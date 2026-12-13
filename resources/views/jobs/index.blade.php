@@ -79,9 +79,17 @@
                                 Cari
                             </button>
                         </div>
+
+                        @if($errors->any())
+                            <div class="mt-3 text-xs bg-red-700/80 text-white p-3 rounded-xl shadow">
+                                @foreach($errors->all() as $error)
+                                    <p>⚠️ {{ $error }}</p>
+                                @endforeach
+                            </div>
+                        @endif
                     </form>
 
-                    @if(request('keyword') || request('location'))
+                    @if(request('keyword') || request('location') || request('min_salary'))
                         <div class="pt-2">
                             <a href="{{ route('jobs.index') }}" class="text-xs text-emerald-200 hover:text-white underline">
                                 ↻ Reset Filter Pencarian
@@ -125,6 +133,12 @@
                             </div>
                         @endforeach
                     </div>
+
+                    @if($jobs->hasPages())
+                        <div class="mt-8">
+                            {{ $jobs->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
 
