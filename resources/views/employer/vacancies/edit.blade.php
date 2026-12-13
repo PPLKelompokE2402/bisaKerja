@@ -1,10 +1,17 @@
 <x-layouts.employer title="Kelola Lowongan">
+    @php($providerIsActive = auth()->user()?->status_akun === 'aktif')
+
     <div class="mx-auto max-w-3xl">
         <a href="{{ route('employer.vacancies.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Lowongan Saya</a>
 
         <h1 class="mt-4 text-2xl font-semibold text-brand-700">Kelola Lowongan</h1>
         <p class="mt-1 text-sm text-gray-600">Ubah informasi, tutup, atau hapus lowongan "{{ $vacancy->judul }}".</p>
 
+        @if (! $providerIsActive)
+            <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+                Akun aktif diperlukan untuk mengubah atau menutup lowongan.
+            </div>
+        @else
         <form method="POST" action="{{ route('employer.vacancies.update', $vacancy) }}"
             class="mt-6 rounded-xl border border-gray-200 bg-white">
             @csrf
@@ -52,5 +59,6 @@
                     class="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition hover:bg-amber-800">Tutup Lowongan</button>
             </form>
         </div>
+        @endif
     </div>
 </x-layouts.employer>

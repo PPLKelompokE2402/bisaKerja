@@ -280,7 +280,7 @@
             const destinationByRole = {
                 admin: "{{ route('admin.dashboard') }}",
                 pencari_kerja: "{{ route('jobs.index') }}",
-                penyedia_pekerjaan: "{{ route('employer.vacancies.index') }}"
+                penyedia_pekerjaan: "{{ route('home') }}"
             };
 
             window.location.href = destinationByRole[result.user.role];

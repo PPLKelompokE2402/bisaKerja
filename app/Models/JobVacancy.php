@@ -78,6 +78,16 @@ class JobVacancy extends Model
     }
 
     /**
+     * Get conversations associated with this vacancy.
+     *
+     * @return HasMany<Percakapan, $this>
+     */
+    public function percakapan(): HasMany
+    {
+        return $this->hasMany(Percakapan::class, 'id_lowongan', 'id_lowongan');
+    }
+
+    /**
      * Determine whether the vacancy is open for applicants.
      */
     public function isOpen(): bool

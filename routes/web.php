@@ -1,12 +1,18 @@
-
 <?php
+
 use App\Http\Controllers\Api\AdminVerificationController;
+use App\Http\Controllers\ApplicantDecisionController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Employer\JobVacancyController;
 use App\Http\Controllers\Employer\JobVacancyStatusController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\UlasanController;
+use App\Http\Controllers\WorkStatusController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
+use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
 use App\Models\KategoriPekerjaan;
 use App\Models\User;
@@ -15,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\PersonalAccessToken;
 
+// Autentikasi menggunakan Sanctum token dan session
 Route::post('/auth/session', function (Request $request) {
     $validated = $request->validate([
         'token' => ['required', 'string'],
@@ -52,14 +59,20 @@ Route::post('/auth/session', function (Request $request) {
 Route::post('/logout', function (Request $request) {
     $user = $request->user();
     $tokenId = $request->session()->pull('auth_token_id');
+
     $accessToken = $tokenId !== null
         ? PersonalAccessToken::query()->find($tokenId)
         : (is_string($request->input('auth_token')) && $request->input('auth_token') !== ''
             ? PersonalAccessToken::findToken($request->input('auth_token'))
             : null);
+
     $tokenOwner = $accessToken?->tokenable;
 
-    if ($user instanceof User && $tokenOwner instanceof User && $tokenOwner->is($user)) {
+    if (
+        $user instanceof User &&
+        $tokenOwner instanceof User &&
+        $tokenOwner->is($user)
+    ) {
         $accessToken->delete();
     }
 
@@ -70,12 +83,12 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('login');
 })->name('logout');
 
-Route::view('/lamaran-saya', 'seeker.applications-entry')
-    ->middleware(['auth', 'role:pencari_kerja'])
+// Halaman lamaran saya
+Route::view('/lamaran-saya', 'seeker.applications')
+    ->middleware(['auth', 'role:pencari_kerja', 'cache.headers:private;no_store'])
     ->name('seeker.applications');
 
 // Landing page
-
 Route::get('/', function () {
     $jobs = JobVacancy::with(['employer', 'kategori'])
         ->where('status_lowongan', 'aktif')
@@ -86,6 +99,7 @@ Route::get('/', function () {
         ->latest('dibuat_pada')
         ->take(3)
         ->get();
+
     $categories = KategoriPekerjaan::where('status_kategori', 'aktif')
         ->orderBy('nama_kategori')
         ->get();
@@ -137,6 +151,12 @@ Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
 
+Route::get('/register/provider/biodata', [ProviderController::class, 'create'])
+    ->name('provider.create');
+
+Route::post('/register/provider/biodata', [ProviderController::class, 'store'])
+    ->name('provider.store');
+
 // Home pengguna
 Route::get('/home', function (Request $request) {
     $user = $request->user();
@@ -147,14 +167,13 @@ Route::get('/home', function (Request $request) {
 
     return match ($user->role) {
         'pencari_kerja' => redirect()->route('jobs.index'),
-        'penyedia_pekerjaan' => view('jobs.home'),
+        'penyedia_pekerjaan' => $request->query('view') === 'pelamar-saya'
+            ? view('provider.applicants')
+            : view('jobs.home'),
         'admin' => redirect()->route('admin.dashboard'),
         default => abort(403),
     };
 })->middleware('auth')->name('home');
-
-Route::get('/register/provider/biodata', [ProviderController::class, 'create'])->name('provider.create');
-Route::post('/register/provider/biodata', [ProviderController::class, 'store'])->name('provider.store');
 
 // Halaman Admin
 Route::prefix('admin')
@@ -181,23 +200,125 @@ Route::prefix('admin')
 // Pengelolaan lowongan oleh pemberi kerja
 Route::prefix('pemberi-kerja')
     ->name('employer.')
-    ->middleware('auth')
+    ->middleware([UseDemoEmployer::class])
     ->group(function () {
         Route::get('lowongan', [JobVacancyController::class, 'index'])
             ->name('vacancies.index');
 
-        Route::post('lowongan', [JobVacancyController::class, 'store'])
-            ->name('vacancies.store');
+        Route::middleware(['role:penyedia_pekerjaan', 'verified.account'])->group(function () {
+            Route::post('lowongan', [JobVacancyController::class, 'store'])
+                ->name('vacancies.store');
 
-        Route::get('lowongan/{vacancy}/kelola', [JobVacancyController::class, 'edit'])
-            ->name('vacancies.edit');
+            Route::get('lowongan/{vacancy}/kelola', [JobVacancyController::class, 'edit'])
+                ->name('vacancies.edit');
 
-        Route::put('lowongan/{vacancy}', [JobVacancyController::class, 'update'])
-            ->name('vacancies.update');
+            Route::put('lowongan/{vacancy}', [JobVacancyController::class, 'update'])
+                ->name('vacancies.update');
 
-        Route::delete('lowongan/{vacancy}', [JobVacancyController::class, 'destroy'])
-            ->name('vacancies.destroy');
+            Route::delete('lowongan/{vacancy}', [JobVacancyController::class, 'destroy'])
+                ->name('vacancies.destroy');
 
-        Route::patch('lowongan/{vacancy}/status', [JobVacancyStatusController::class, 'update'])
-            ->name('vacancies.status.update');
+            Route::patch('lowongan/{vacancy}/status', [JobVacancyStatusController::class, 'update'])
+                ->name('vacancies.status.update');
+        });
+    });
+
+// Profil pencari kerja
+Route::middleware(['web', EnsureJobSeekerAuthenticated::class])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+});
+
+// Fitur Mengelola Percakapan & Pesan (SCRUM-65 / US-06)
+Route::middleware(['auth', 'role:pencari_kerja,penyedia_pekerjaan'])
+    ->prefix('chat')
+    ->name('chat.')
+    ->group(function () {
+        Route::get('/', [ChatController::class, 'index'])
+            ->name('index');
+
+        Route::post('/mulai', [ChatController::class, 'start'])
+            ->name('start');
+
+        Route::get('/{percakapan}/pesan', [ChatController::class, 'messages'])
+            ->whereNumber('percakapan')
+            ->name('messages');
+
+        Route::post('/{percakapan}/pesan', [ChatController::class, 'storeMessage'])
+            ->whereNumber('percakapan')
+            ->name('messages.store');
+
+        Route::patch('/{percakapan}/pesan/{pesan}', [ChatController::class, 'updateMessage'])
+            ->whereNumber(['percakapan', 'pesan'])
+            ->name('messages.update');
+
+        Route::delete('/{percakapan}/pesan/{pesan}', [ChatController::class, 'destroyMessage'])
+            ->whereNumber(['percakapan', 'pesan'])
+            ->name('messages.destroy');
+    });
+
+// Fitur Ulasan Pekerja (US-09) — Penyedia Pekerjaan
+Route::middleware(['auth', 'role:penyedia_pekerjaan'])
+    ->prefix('ulasan')
+    ->name('ulasan.')
+    ->group(function () {
+        Route::get('/', [UlasanController::class, 'index'])
+            ->name('index');
+
+        Route::get('/buat', [UlasanController::class, 'create'])
+            ->name('create');
+
+        Route::post('/', [UlasanController::class, 'store'])
+            ->name('store');
+
+        Route::get('/{ulasan}', [UlasanController::class, 'show'])
+            ->whereNumber('ulasan')
+            ->name('show');
+
+        Route::get('/{ulasan}/edit', [UlasanController::class, 'edit'])
+            ->whereNumber('ulasan')
+            ->name('edit');
+
+        Route::match(['put', 'patch'], '/{ulasan}', [UlasanController::class, 'update'])
+            ->whereNumber('ulasan')
+            ->name('update');
+
+        Route::delete('/{ulasan}', [UlasanController::class, 'destroy'])
+            ->whereNumber('ulasan')
+            ->name('destroy');
+    });
+
+// Fitur Ulasan Pekerja (US-09) — Pencari Kerja (Read-Only)
+Route::middleware(['auth', 'role:pencari_kerja'])
+    ->get('/ulasan-saya', [UlasanController::class, 'received'])
+    ->name('seeker.reviews.index');
+
+// Fitur Penerimaan & Penolakan Pelamar (Penyedia Pekerjaan)
+Route::middleware(['auth', 'role:penyedia_pekerjaan'])
+    ->prefix('lamaran')
+    ->name('provider.applications.')
+    ->group(function () {
+        Route::get('/{lamaran}', [ApplicantDecisionController::class, 'show'])
+            ->whereNumber('lamaran')
+            ->name('show');
+
+        Route::post('/{lamaran}/terima', [ApplicantDecisionController::class, 'accept'])
+            ->whereNumber('lamaran')
+            ->name('accept');
+
+        Route::post('/{lamaran}/tolak', [ApplicantDecisionController::class, 'reject'])
+            ->whereNumber('lamaran')
+            ->name('reject');
+
+        // Fitur Update Status Pekerjaan (US-11 — Penyedia Pekerjaan)
+        Route::post('/{lamaran}/mulai-pekerjaan', [WorkStatusController::class, 'start'])
+            ->whereNumber('lamaran')
+            ->name('work.start');
+
+        Route::post('/{lamaran}/selesaikan-pekerjaan', [WorkStatusController::class, 'complete'])
+            ->whereNumber('lamaran')
+            ->name('work.complete');
     });

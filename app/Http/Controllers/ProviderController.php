@@ -104,7 +104,10 @@ class ProviderController extends Controller
         $oldDokumen = $user->dokumen_verifikasi;
         $statusAkun = $user->status_akun;
 
-        if ($statusAkun !== 'aktif' || $request->hasFile('dokumen_verifikasi')) {
+        if (
+            $statusAkun === 'belum_lengkap'
+            || ($statusAkun !== 'ditolak' && $request->hasFile('dokumen_verifikasi'))
+        ) {
             $statusAkun = 'menunggu_verifikasi';
         }
 
@@ -179,9 +182,11 @@ class ProviderController extends Controller
             Storage::disk('public')->delete($oldDokumen);
         }
 
-        $message = $statusAkun === 'aktif'
-            ? 'Biodata berhasil diperbarui.'
-            : 'Biodata berhasil disimpan. Akun Anda sedang menunggu verifikasi Admin.';
+        $message = match ($statusAkun) {
+            'aktif' => 'Biodata berhasil diperbarui.',
+            'ditolak' => 'Biodata berhasil diperbarui. Status akun tetap ditolak; hubungi Admin untuk informasi lebih lanjut.',
+            default => 'Biodata berhasil disimpan. Akun Anda sedang menunggu verifikasi Admin.',
+        };
 
         if ($request->routeIs('provider.profile.update')) {
             return redirect()->route('provider.biodata')->with('status', $message);

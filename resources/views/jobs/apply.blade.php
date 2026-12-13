@@ -48,24 +48,17 @@
             </a>
 
             <span class="block cursor-not-allowed px-4 py-3 text-gray-400" aria-disabled="true">Chat (Belum tersedia)</span>
-            <span class="block cursor-not-allowed px-4 py-3 text-gray-400" aria-disabled="true">Profil (Belum tersedia)</span>
+            <a href="{{ route('profile.edit') }}"
+               class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded-lg">
+                Profil
+            </a>
         </nav>
     </aside>
 
     <!-- Main Content -->
     <main class="flex-1">
 
-        <!-- Header -->
-        <header class="bg-white border-b px-8 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-gray-800 md:hidden">
-                bisaKerja
-            </h1>
-
-            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full ml-auto">
-                Pencari Kerja
-            </span>
-            @include('components.logout-form', ['buttonClass' => 'ml-4 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50'])
-        </header>
+        <x-app-header />
 
         <div class="p-6 md:p-8 max-w-4xl mx-auto space-y-6">
 
@@ -286,6 +279,32 @@
                     </div>
                 </div>
 
+            @elseif($user->status_akun !== 'aktif')
+
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900" role="status">
+                    <h2 class="font-bold">Akun belum dapat mengirim lamaran</h2>
+                    <p class="mt-2 text-sm">
+                        @switch ($user->status_akun)
+                            @case ('belum_lengkap')
+                                Lengkapi profil Anda terlebih dahulu sebelum mengirim lamaran.
+                                @break
+                            @case ('menunggu_verifikasi')
+                                Akun Anda sedang menunggu verifikasi Admin. Silakan tunggu sampai akun aktif.
+                                @break
+                            @case ('ditolak')
+                                Akun Anda ditolak oleh Admin. Hubungi Admin sebelum mengirim lamaran.
+                                @break
+                            @default
+                                Hanya akun Pencari Kerja yang aktif yang dapat mengirim lamaran.
+                        @endswitch
+                    </p>
+                    @if (in_array($user->status_akun, ['belum_lengkap', 'ditolak'], true))
+                        <a href="{{ route('profile.edit') }}" class="mt-3 inline-block font-semibold underline">
+                            Periksa profil
+                        </a>
+                    @endif
+                </div>
+
             @else
 
                 <!-- Form Pengajuan Lamaran -->
@@ -448,7 +467,7 @@
     const ageInput = document.getElementById('umur');
     const cvInput = document.getElementById('cv');
     const cvFileName = document.getElementById('cv-file-name');
-    const savedCvMessage = @json($user->cv ? 'CV tersimpan. Pilih berkas baru untuk menggantinya.' : 'Belum ada CV yang dipilih.');
+    const savedCvMessage = cvFileName ? cvFileName.textContent.trim() : '';
 
     if (birthDateInput && ageInput) {
         const updateAge = () => {

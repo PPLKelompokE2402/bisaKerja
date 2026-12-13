@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-4xl space-y-6">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h1 class="text-2xl font-semibold text-gray-900">Profil Penyedia Pekerjaan</h1>
+                <h1 class="text-2xl font-semibold text-brand-700">Profil Penyedia Pekerjaan</h1>
                 <p class="mt-1 text-sm text-gray-600">Informasi biodata yang tersimpan pada akun Anda.</p>
             </div>
             <a href="{{ route('provider.profile.edit') }}"
