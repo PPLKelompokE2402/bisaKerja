@@ -28,7 +28,7 @@
                     <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
                     <a href="{{ route('admin.verifikasi') }}">Verifikasi Akun</a>
                     <a href="{{ route('admin.pengguna') }}">Manajemen Pengguna</a>
-                    <span class="seeker-disabled-menu" aria-disabled="true">Kategori (Belum tersedia)</span>
+                    <a href="{{ route('admin.kategori.index') }}">Kategori Pekerjaan</a>
                     <span class="seeker-disabled-menu" aria-disabled="true">Laporan (Belum tersedia)</span>
                 @else
                     <a href="{{ route('welcome') }}">Beranda</a>

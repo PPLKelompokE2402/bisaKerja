@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\AdminVerificationController;
 use App\Http\Controllers\ApplicantDecisionController;
 use App\Http\Controllers\ChatController;
@@ -180,9 +182,8 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
 
         Route::get('/verifikasi', function () {
             return view('admin.verifikasi');
@@ -195,6 +196,13 @@ Route::prefix('admin')
         Route::get('/pengguna/{id}/cv', [AdminVerificationController::class, 'downloadCv'])
             ->whereNumber('id')
             ->name('users.cv');
+
+        Route::prefix('kategori')->name('kategori.')->group(function () {
+            Route::get('/', [AdminCategoryController::class, 'index'])->name('index');
+            Route::post('/', [AdminCategoryController::class, 'store'])->name('store');
+            Route::put('/{kategori}', [AdminCategoryController::class, 'update'])->name('update');
+            Route::delete('/{kategori}', [AdminCategoryController::class, 'destroy'])->name('destroy');
+        });
     });
 
 // Pengelolaan lowongan oleh pemberi kerja
