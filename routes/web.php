@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\LaporanAkunController as AdminLaporanAkunController;
 use App\Http\Controllers\Api\AdminVerificationController;
 use App\Http\Controllers\ApplicantDecisionController;
 use App\Http\Controllers\ChatController;
@@ -9,11 +10,12 @@ use App\Http\Controllers\Employer\JobVacancyController;
 use App\Http\Controllers\Employer\JobVacancyStatusController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\LaporanAkunController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\SeekerWorkController;
 use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\WorkStatusController;
-use App\Http\Controllers\SeekerWorkController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
 use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
@@ -124,6 +126,10 @@ Route::get('/lowongan', [JobController::class, 'index'])
 Route::get('/lowongan/{id}', [JobController::class, 'show'])
     ->name('jobs.show');
 
+Route::post('/lowongan/{vacancy}/lapor', [LaporanAkunController::class, 'store'])
+    ->middleware(['auth', 'role:pencari_kerja', 'throttle:5,1'])
+    ->name('jobs.reports.store');
+
 // Pengajuan lamaran untuk pencari kerja
 Route::middleware(['web', EnsureJobSeekerAuthenticated::class])->group(function () {
     Route::get('/lowongan/{id}/apply', [JobApplicationController::class, 'create'])
@@ -200,6 +206,17 @@ Route::prefix('admin')
         Route::get('/pengguna', function () {
             return view('admin.pengguna');
         })->name('pengguna');
+
+        Route::get('/laporan', [AdminLaporanAkunController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('/laporan/{report}', [AdminLaporanAkunController::class, 'show'])
+            ->whereNumber('report')
+            ->name('reports.show');
+
+        Route::patch('/laporan/{report}/status', [AdminLaporanAkunController::class, 'updateStatus'])
+            ->whereNumber('report')
+            ->name('reports.status.update');
 
         Route::get('/pengguna/{id}/cv', [AdminVerificationController::class, 'downloadCv'])
             ->whereNumber('id')
