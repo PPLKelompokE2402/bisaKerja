@@ -233,9 +233,10 @@
                 Kategori <small>(Belum tersedia)</small>
             </span>
 
-            <span class="menu-link" aria-disabled="true" title="Fitur belum tersedia">
-                Laporan Pengguna <small>(Belum tersedia)</small>
-            </span>
+            <a href="{{ route('admin.reports.index') }}"
+                class="menu-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                <span>Laporan Pengguna</span>
+            </a>
 
             <span class="menu-link" aria-disabled="true" title="Fitur belum tersedia">
                 Pengaturan <small>(Belum tersedia)</small>
