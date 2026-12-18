@@ -8,6 +8,9 @@
     <a href="{{ route('chat.index') }}" @if (request()->routeIs('chat.*')) aria-current="page" @endif>
         Chat
     </a>
+    <a href="{{ route('seeker.reviews.index') }}" @if (request()->routeIs('seeker.reviews.*')) aria-current="page" @endif>
+        Ulasan Saya
+    </a>
     <a href="{{ route('profile.edit') }}" @if (request()->routeIs('profile.edit')) aria-current="page" @endif>
         Profil
     </a>

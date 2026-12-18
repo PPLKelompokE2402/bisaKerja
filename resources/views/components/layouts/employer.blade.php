@@ -53,6 +53,16 @@
                         ])>
                         Chat
                     </a>
+                    @if (auth()->user()?->isEmployer())
+                        <a href="{{ route('ulasan.index') }}"
+                            @class([
+                                'rounded-lg px-3 py-3 transition',
+                                'bg-brand-100 font-medium text-brand-800' => request()->routeIs('ulasan.*'),
+                                'text-gray-700 hover:bg-gray-100' => ! request()->routeIs('ulasan.*'),
+                            ])>
+                            Ulasan Pekerja
+                        </a>
+                    @endif
                     <a href="{{ route('provider.biodata') }}"
                         @class([
                             'rounded-lg px-3 py-3 transition',
@@ -72,6 +82,9 @@
                         <a href="{{ route('home', ['view' => 'pelamar-saya']) }}" class="{{ request()->routeIs('provider.applicants.*') ? 'font-semibold text-brand-800' : 'text-gray-600' }}">Pelamar Saya</a>
                     @endif
                     <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'font-semibold text-brand-800' : 'text-gray-600' }}">Chat</a>
+                    @if (auth()->user()?->isEmployer())
+                        <a href="{{ route('ulasan.index') }}" class="{{ request()->routeIs('ulasan.*') ? 'font-semibold text-brand-800' : 'text-gray-600' }}">Ulasan Pekerja</a>
+                    @endif
                     <a href="{{ route('provider.biodata') }}" class="{{ request()->routeIs('provider.biodata', 'provider.profile.*') ? 'font-semibold text-brand-800' : 'text-gray-600' }}">Profil</a>
                 </nav>
 

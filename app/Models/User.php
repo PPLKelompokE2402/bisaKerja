@@ -153,4 +153,24 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pesan::class, 'id_pengirim', 'id_pengguna');
     }
+
+    /**
+     * Relasi ke ulasan yang diberikan oleh penyedia pekerjaan.
+     *
+     * @return HasMany<Ulasan, $this>
+     */
+    public function ulasanDiberikan(): HasMany
+    {
+        return $this->hasMany(Ulasan::class, 'id_pemberi_ulasan', 'id_pengguna');
+    }
+
+    /**
+     * Relasi ke ulasan yang diterima oleh pencari kerja.
+     *
+     * @return HasMany<Ulasan, $this>
+     */
+    public function ulasanDiterima(): HasMany
+    {
+        return $this->hasMany(Ulasan::class, 'id_penerima_ulasan', 'id_pengguna');
+    }
 }
