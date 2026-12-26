@@ -5,6 +5,9 @@
     <a href="{{ route('seeker.applications') }}" @if (request()->routeIs('seeker.applications')) aria-current="page" @endif>
         Lamaran Saya
     </a>
+    <a href="{{ route('seeker.work.index') }}" @if (request()->routeIs('seeker.work.*')) aria-current="page" @endif>
+        Pekerjaan Saya
+    </a>
     <a href="{{ route('chat.index') }}" @if (request()->routeIs('chat.*')) aria-current="page" @endif>
         Chat
     </a>

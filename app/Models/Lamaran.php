@@ -22,6 +22,18 @@ class Lamaran extends Model
         'ditolak' => 'Ditolak',
     ];
 
+    public const WORK_STATUS_LABELS = [
+        'belum_mulai' => 'Belum Dimulai',
+        'berlangsung' => 'Sedang Dikerjakan',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
+    public const WORK_STATUS_TRANSITIONS = [
+        'belum_mulai' => 'berlangsung',
+        'berlangsung' => 'selesai',
+    ];
+
     public const CREATED_AT = 'tanggal_lamaran';
 
     public const UPDATED_AT = 'diperbarui_pada';
