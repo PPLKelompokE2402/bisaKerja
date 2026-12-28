@@ -109,12 +109,12 @@ class JobSeekerProfileTest extends TestCase
         $this->assertStringStartsWith('foto-profil/', $jobSeeker->foto_profil);
         $this->assertStringStartsWith('cv/', $jobSeeker->cv);
 
-        Storage::disk('public')->assertExists($jobSeeker->foto_profil);
-        Storage::disk('public')->assertMissing('foto-profil/foto-lama.jpg');
-        Storage::disk('public')->assertMissing('cv/cv-lama.pdf');
-        Storage::disk('public')->assertMissing($jobSeeker->cv);
-        Storage::disk('local')->assertExists($jobSeeker->cv);
-        Storage::disk('local')->assertMissing('cv/cv-lama.pdf');
+        $this->assertTrue(Storage::disk('public')->exists($jobSeeker->foto_profil));
+        $this->assertFalse(Storage::disk('public')->exists('foto-profil/foto-lama.jpg'));
+        $this->assertFalse(Storage::disk('public')->exists('cv/cv-lama.pdf'));
+        $this->assertFalse(Storage::disk('public')->exists($jobSeeker->cv));
+        $this->assertTrue(Storage::disk('local')->exists($jobSeeker->cv));
+        $this->assertFalse(Storage::disk('local')->exists('cv/cv-lama.pdf'));
 
         $this->assertSame('Profil Orang Lain', $otherJobSeeker->fresh()->nama);
     }
@@ -139,7 +139,7 @@ class JobSeekerProfileTest extends TestCase
             ->assertSessionHasErrors(['nomor_telepon', 'keahlian', 'cv']);
 
         $this->assertSame('Nama Sebelum', $jobSeeker->fresh()->nama);
-        Storage::disk('local')->assertDirectoryEmpty('cv');
-        Storage::disk('public')->assertDirectoryEmpty('foto-profil');
+        $this->assertCount(0, Storage::disk('local')->files('cv'));
+        $this->assertCount(0, Storage::disk('public')->files('foto-profil'));
     }
 }
