@@ -189,7 +189,7 @@ class Bug03ProfileVerificationTest extends TestCase
         $this->assertSame('Penyedia Lengkap', $provider->nama);
         $this->assertSame('Individu', $provider->jenis_pemberi);
         $this->assertStringStartsWith('dokumen-penyedia/', $provider->dokumen_verifikasi);
-        Storage::disk('public')->assertExists($provider->dokumen_verifikasi);
+        $this->assertTrue(Storage::disk('public')->exists($provider->dokumen_verifikasi));
 
         $admin = User::factory()->create(['role' => 'admin']);
         Sanctum::actingAs($admin);
@@ -260,8 +260,8 @@ class Bug03ProfileVerificationTest extends TestCase
         $provider->refresh();
         $this->assertSame('menunggu_verifikasi', $provider->status_akun);
         $this->assertNotSame('dokumen-penyedia/current.pdf', $provider->dokumen_verifikasi);
-        Storage::disk('public')->assertMissing('dokumen-penyedia/current.pdf');
-        Storage::disk('public')->assertExists($provider->dokumen_verifikasi);
+        $this->assertFalse(Storage::disk('public')->exists('dokumen-penyedia/current.pdf'));
+        $this->assertTrue(Storage::disk('public')->exists($provider->dokumen_verifikasi));
     }
 
     /**

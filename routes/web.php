@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\WorkStatusController;
+use App\Http\Controllers\SeekerWorkController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
 use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
@@ -89,6 +90,13 @@ Route::post('/logout', function (Request $request) {
 Route::view('/lamaran-saya', 'seeker.applications')
     ->middleware(['auth', 'role:pencari_kerja', 'cache.headers:private;no_store'])
     ->name('seeker.applications');
+
+Route::middleware(['auth', 'role:pencari_kerja', 'cache.headers:private;no_store'])->group(function () {
+    Route::get('/pekerjaan-saya', [SeekerWorkController::class, 'index'])->name('seeker.work.index');
+    Route::patch('/pekerjaan-saya/{lamaran}/status', [SeekerWorkController::class, 'update'])
+        ->whereNumber('lamaran')
+        ->name('seeker.work.update');
+});
 
 // Landing page
 Route::get('/', function () {
