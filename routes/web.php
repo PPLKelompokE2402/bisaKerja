@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\Api\AdminVerificationController;
 use App\Http\Controllers\ApplicantDecisionController;
 use App\Http\Controllers\ChatController;
@@ -203,6 +204,13 @@ Route::prefix('admin')
         Route::get('/pengguna/{id}/cv', [AdminVerificationController::class, 'downloadCv'])
             ->whereNumber('id')
             ->name('users.cv');
+
+        // Draft US-18 (SCRUM-87): Pengelolaan Profil Akun Admin
+        Route::get('/profil', [AdminProfileController::class, 'edit'])
+            ->name('profile.edit');
+
+        Route::put('/profil', [AdminProfileController::class, 'update'])
+            ->name('profile.update');
     });
 
 // Pengelolaan lowongan oleh pemberi kerja
