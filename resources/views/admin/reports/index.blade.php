@@ -206,103 +206,322 @@
 </div>
 
 @if (session('success'))
-    <div class="report-alert success" role="status">{{ session('success') }}</div>
+    <div class="report-alert success" role="status">
+        {{ session('success') }}
+    </div>
 @endif
 
 @if (session('error'))
-    <div class="report-alert error" role="alert">{{ session('error') }}</div>
+    <div class="report-alert error" role="alert">
+        {{ session('error') }}
+    </div>
 @endif
 
 @if ($errors->any())
-    <div class="report-alert error" role="alert">{{ $errors->first() }}</div>
+    <div class="report-alert error" role="alert">
+        {{ $errors->first() }}
+    </div>
 @endif
 
-<div class="report-card">
-    <div class="report-toolbar">
-        <div>
-            <h2>Daftar Laporan</h2>
-            <p>{{ $reports->total() }} laporan tersimpan</p>
-        </div>
+<div style="display: flex; gap: 10px; margin-bottom: 20px;">
 
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="report-filter">
-            <label for="report-status-filter">Status</label>
-            <select id="report-status-filter" name="status">
-                <option value="">Semua status</option>
-                @foreach ($statusLabels as $status => $label)
-                    <option value="{{ $status }}" @selected($selectedStatus === $status)>{{ $label }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="report-button">Filter</button>
-            @if ($selectedStatus !== '')
-                <a href="{{ route('admin.reports.index') }}" class="report-button secondary">Reset</a>
-            @endif
-        </form>
-    </div>
+    <a href="{{ route('admin.reports.index', ['tab' => 'akun']) }}"
+       class="report-button {{ $activeTab === 'akun' ? '' : 'secondary' }}">
+        Laporan Akun
+    </a>
 
-    <div class="report-scroll">
-        <table class="report-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Pelapor</th>
-                    <th>Penyedia Dilaporkan</th>
-                    <th>Lowongan</th>
-                    <th>Alasan</th>
-                    <th>Tanggal</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($reports as $report)
-                    <tr>
-                        <td>#{{ $report->id_laporan }}</td>
-                        <td>
-                            {{ $report->pelapor?->nama ?? 'Akun tidak tersedia' }}
-                            <span class="report-subtext">{{ $report->pelapor?->email ?? '-' }}</span>
-                        </td>
-                        <td>
-                            {{ $report->akunDilaporkan?->nama ?? 'Akun tidak tersedia' }}
-                            <span class="report-subtext">{{ $report->akunDilaporkan?->email ?? '-' }}</span>
-                        </td>
-                        <td>{{ $report->lowongan?->judul ?? 'Lowongan tidak tersedia' }}</td>
-                        <td>{{ \Illuminate\Support\Str::limit($report->alasan, 65) }}</td>
-                        <td>{{ $report->tanggal_laporan?->format('d M Y H:i') ?? '-' }}</td>
-                        <td>
-                            <span class="report-status status-{{ $report->status_laporan }}">
-                                {{ $statusLabels[$report->status_laporan] ?? $report->status_laporan }}
-                            </span>
-                        </td>
-                        <td>
-                            <a class="report-action" href="{{ route('admin.reports.show', $report) }}">Lihat detail</a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="report-empty">Belum ada laporan untuk filter ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    <a href="{{ route('admin.reports.index', ['tab' => 'pekerja']) }}"
+       class="report-button {{ $activeTab === 'pekerja' ? '' : 'secondary' }}">
+        Laporan Pekerja
+    </a>
 
-    <div class="report-pagination">
-        <span>
-            Menampilkan {{ $reports->firstItem() ?? 0 }}–{{ $reports->lastItem() ?? 0 }} dari {{ $reports->total() }} laporan
-            · Halaman {{ $reports->currentPage() }} dari {{ $reports->lastPage() }}
-        </span>
-        <div class="report-pagination-links">
-            @if ($reports->previousPageUrl())
-                <a class="report-button secondary" href="{{ $reports->previousPageUrl() }}">Sebelumnya</a>
-            @else
-                <span class="report-button secondary" aria-disabled="true">Sebelumnya</span>
-            @endif
-            @if ($reports->nextPageUrl())
-                <a class="report-button secondary" href="{{ $reports->nextPageUrl() }}">Berikutnya</a>
-            @else
-                <span class="report-button secondary" aria-disabled="true">Berikutnya</span>
-            @endif
-        </div>
-    </div>
 </div>
+
+@if ($activeTab === 'akun')
+
+    {{-- LAPORAN AKUN --}}
+
+    <div class="report-card">
+
+        <div class="report-toolbar">
+            <div>
+                <h2>Daftar Laporan</h2>
+                <p>{{ $reports->total() }} laporan tersimpan</p>
+            </div>
+
+            <form method="GET"
+                  action="{{ route('admin.reports.index') }}"
+                  class="report-filter">
+
+                <label for="report-status-filter">Status</label>
+
+                <select id="report-status-filter" name="status">
+                    <option value="">Semua status</option>
+
+                    @foreach ($statusLabels as $status => $label)
+                        <option value="{{ $status }}"
+                            @selected($selectedStatus === $status)>
+                            {{ $label }}
+                        </option>
+                    @endforeach
+
+                </select>
+
+                <button type="submit" class="report-button">
+                    Filter
+                </button>
+
+                @if ($selectedStatus !== '')
+                    <a href="{{ route('admin.reports.index') }}"
+                       class="report-button secondary">
+                        Reset
+                    </a>
+                @endif
+
+            </form>
+        </div>
+
+        <div class="report-scroll">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Pelapor</th>
+                        <th>Penyedia Dilaporkan</th>
+                        <th>Lowongan</th>
+                        <th>Alasan</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse ($reports as $report)
+
+                        <tr>
+
+                            <td>#{{ $report->id_laporan }}</td>
+
+                            <td>
+                                {{ $report->pelapor?->nama ?? 'Akun tidak tersedia' }}
+
+                                <span class="report-subtext">
+                                    {{ $report->pelapor?->email ?? '-' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ $report->akunDilaporkan?->nama ?? 'Akun tidak tersedia' }}
+
+                                <span class="report-subtext">
+                                    {{ $report->akunDilaporkan?->email ?? '-' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ $report->lowongan?->judul ?? 'Lowongan tidak tersedia' }}
+                            </td>
+
+                            <td>
+                                {{ \Illuminate\Support\Str::limit($report->alasan, 65) }}
+                            </td>
+
+                            <td>
+                                {{ $report->tanggal_laporan?->format('d M Y H:i') ?? '-' }}
+                            </td>
+
+                            <td>
+                                <span class="report-status status-{{ $report->status_laporan }}">
+                                    {{ $statusLabels[$report->status_laporan] ?? $report->status_laporan }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="report-action"
+                                   href="{{ route('admin.reports.show', $report) }}">
+                                    Lihat detail
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="8" class="report-empty">
+                                Belum ada laporan untuk filter ini.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="report-pagination">
+
+            <span>
+                Menampilkan {{ $reports->firstItem() ?? 0 }}–{{ $reports->lastItem() ?? 0 }}
+                dari {{ $reports->total() }} laporan
+                · Halaman {{ $reports->currentPage() }} dari {{ $reports->lastPage() }}
+            </span>
+
+            <div class="report-pagination-links">
+
+                @if ($reports->previousPageUrl())
+                    <a class="report-button secondary"
+                       href="{{ $reports->previousPageUrl() }}">
+                        Sebelumnya
+                    </a>
+                @else
+                    <span class="report-button secondary" aria-disabled="true">
+                        Sebelumnya
+                    </span>
+                @endif
+
+                @if ($reports->nextPageUrl())
+                    <a class="report-button secondary"
+                       href="{{ $reports->nextPageUrl() }}">
+                        Berikutnya
+                    </a>
+                @else
+                    <span class="report-button secondary" aria-disabled="true">
+                        Berikutnya
+                    </span>
+                @endif
+
+            </div>
+
+        </div>
+
+    </div>
+
+@else
+
+    {{-- LAPORAN PEKERJA --}}
+
+    <div class="report-card">
+
+        <div class="report-toolbar">
+            <div>
+                <h2>Daftar Laporan Pekerja</h2>
+                <p>{{ $workerReports->total() }} laporan tersimpan</p>
+            </div>
+        </div>
+
+        <div class="report-scroll">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ID Lamaran</th>
+                        <th>Alasan</th>
+                        <th>Deskripsi</th>
+                        <th>Bukti Pendukung</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse ($workerReports as $report)
+
+                        <tr>
+
+                            <td>#{{ $report->getKey() }}</td>
+
+                            <td>{{ $report->id_lamaran }}</td>
+
+                            <td>{{ $report->alasan }}</td>
+
+                            <td>{{ $report->deskripsi }}</td>
+
+                            {{-- BUKTI PENDUKUNG --}}
+
+                            <td>
+
+                                @if ($report->bukti)
+
+                                    <a class="report-action"
+                                       href="{{ asset('storage/' . $report->bukti) }}"
+                                       target="_blank"
+                                       rel="noopener">
+                                        Lihat Bukti
+                                    </a>
+
+                                @else
+
+                                    <span class="report-subtext">
+                                        Tidak ada bukti
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            {{-- STATUS LAPORAN --}}
+
+                            <td>
+                                <span class="report-status">
+                                    {{ $report->status }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="6" class="report-empty">
+                                Belum ada laporan pekerja.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="report-pagination">
+
+            <span>
+                Total {{ $workerReports->total() }} laporan
+            </span>
+
+            <div class="report-pagination-links">
+
+                @if ($workerReports->previousPageUrl())
+                    <a class="report-button secondary"
+                       href="{{ $workerReports->previousPageUrl() }}">
+                        Sebelumnya
+                    </a>
+                @endif
+
+                @if ($workerReports->nextPageUrl())
+                    <a class="report-button secondary"
+                       href="{{ $workerReports->nextPageUrl() }}">
+                        Berikutnya
+                    </a>
+                @endif
+
+            </div>
+
+        </div>
+
+    </div>
+
+@endif
+
 @endsection

@@ -255,7 +255,8 @@
         <form id="report-worker-form"
       action="{{ route('provider.applications.report.store', ['lamaran' => $lamaran->id_lamaran]) }}"
       method="POST"
-      class="mt-5">
+      class="mt-5"
+enctype="multipart/form-data">
             @csrf
 
             <div>
@@ -294,7 +295,22 @@
                           placeholder="Ceritakan permasalahan secara detail..."
                           class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></textarea>
             </div>
+            <div class="mt-4">
+    <label class="block text-sm font-semibold text-gray-700">
+        Bukti Pendukung (Opsional)
+    </label>
 
+    <input 
+        type="file"
+        name="bukti"
+        accept=".jpg,.jpeg,.png,.pdf"
+        class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+    >
+
+    <p class="mt-1 text-xs text-gray-500">
+        Format: JPG, JPEG, PNG, atau PDF. Maksimal 2 MB.
+    </p>
+</div>
             <div class="mt-6 flex justify-end gap-3">
                 <button type="button"
                         id="cancel-report-btn"

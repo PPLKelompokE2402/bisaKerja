@@ -13,6 +13,7 @@ class LaporanPekerja extends Model
         'id_lamaran',
         'alasan',
         'deskripsi',
+        'bukti',
         'status',
     ];
 
