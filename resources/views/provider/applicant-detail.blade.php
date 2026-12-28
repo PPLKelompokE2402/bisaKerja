@@ -223,6 +223,12 @@
                                 Beri Ulasan Pekerja
                             </a>
                         @endif
+                        <button type="button"
+                            id="report-worker-btn"
+                            class="inline-flex items-center justify-center rounded-lg border border-red-600 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50">
+                            Laporkan Pekerja
+                        </button>
+                        
                     </div>
                 @elseif ($normalizedWorkStatus === 'dibatalkan')
                     <p class="text-sm text-red-700">
@@ -232,7 +238,87 @@
             </div>
         </section>
     </div>
+    {{-- Modal Laporan Pekerja --}}
+<dialog id="report-worker-dialog"
+        class="m-auto w-full max-w-md rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
 
+    <div class="p-6">
+        <h2 class="text-lg font-semibold text-gray-900">
+            Laporkan Pekerja
+        </h2>
+
+        <p class="mt-2 text-sm text-gray-500">
+            Jelaskan permasalahan yang Anda alami dengan pekerja ini.
+            Laporan akan ditinjau oleh admin.
+        </p>
+
+        <form id="report-worker-form"
+      action="{{ route('provider.applications.report.store', ['lamaran' => $lamaran->id_lamaran]) }}"
+      method="POST"
+      class="mt-5">
+            @csrf
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700">
+                    Alasan Laporan
+                </label>
+
+                <select name="alasan"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+
+                    <option value="">Pilih alasan laporan</option>
+                    <option value="Tidak menyelesaikan pekerjaan">
+                        Tidak menyelesaikan pekerjaan
+                    </option>
+                    <option value="Perilaku tidak pantas">
+                        Perilaku tidak pantas
+                    </option>
+                    <option value="Penipuan">
+                        Penipuan
+                    </option>
+                    <option value="Lainnya">
+                        Lainnya
+                    </option>
+                </select>
+            </div>
+
+            <div class="mt-4">
+                <label class="block text-sm font-semibold text-gray-700">
+                    Deskripsi Laporan
+                </label>
+
+                <textarea name="deskripsi"
+                          rows="4"
+                          required
+                          placeholder="Ceritakan permasalahan secara detail..."
+                          class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></textarea>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button"
+                        id="cancel-report-btn"
+                        class="rounded-lg border border-gray-300 px-4 py-2 text-sm">
+                    Batal
+                </button>
+
+                <button type="submit"
+                        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">
+                    Kirim Laporan
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+    <script>
+        document.getElementById('report-worker-btn')?.addEventListener('click', function () {
+            document.getElementById('report-worker-dialog').showModal();
+            });
+
+        document.getElementById('cancel-report-btn')?.addEventListener('click', function () {
+            document.getElementById('report-worker-dialog').close();
+            });
+    </script>
     @if ($lamaran->status_lamaran === 'menunggu' || $canUpdateWorkStatus)
         <dialog id="decision-confirm-dialog"
                 aria-labelledby="decision-confirm-title"

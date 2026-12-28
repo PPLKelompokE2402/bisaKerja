@@ -9,6 +9,7 @@ use App\Http\Controllers\Employer\JobVacancyStatusController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LaporanAkunController;
+use App\Http\Controllers\LaporanPekerjaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\UlasanController;
@@ -346,4 +347,8 @@ Route::middleware(['auth', 'role:penyedia_pekerjaan'])
         Route::post('/{lamaran}/selesaikan-pekerjaan', [WorkStatusController::class, 'complete'])
             ->whereNumber('lamaran')
             ->name('work.complete');
+        // Fitur Melaporkan Pekerja
+        Route::post('/{lamaran}/lapor', [LaporanPekerjaController::class, 'store'])
+            ->whereNumber('lamaran')
+            ->name('report.store');
     });
