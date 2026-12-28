@@ -229,6 +229,11 @@
                     <span>Manajemen Pengguna</span>
             </a>
 
+            <a href="{{ route('admin.profile.edit') }}"
+                class="menu-link {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+                    <span>Profil</span>
+            </a>
+
             <span class="menu-link" aria-disabled="true" title="Fitur belum tersedia">
                 Kategori <small>(Belum tersedia)</small>
             </span>
