@@ -139,7 +139,7 @@ class JobSeekerProfileTest extends TestCase
             ->assertSessionHasErrors(['nomor_telepon', 'keahlian', 'cv']);
 
         $this->assertSame('Nama Sebelum', $jobSeeker->fresh()->nama);
-        $this->assertCount(0, Storage::disk('local')->files('cv'));
-        $this->assertCount(0, Storage::disk('public')->files('foto-profil'));
+        $this->assertSame([], Storage::disk('local')->allFiles('cv'));
+        $this->assertSame([], Storage::disk('public')->allFiles('foto-profil'));
     }
 }

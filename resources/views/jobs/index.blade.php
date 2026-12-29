@@ -28,7 +28,7 @@
                     <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
                     <a href="{{ route('admin.verifikasi') }}">Verifikasi Akun</a>
                     <a href="{{ route('admin.pengguna') }}">Manajemen Pengguna</a>
-                    <span class="seeker-disabled-menu" aria-disabled="true">Kategori (Belum tersedia)</span>
+                    <a href="{{ route('admin.kategori.index') }}">Kategori Pekerjaan</a>
                     <span class="seeker-disabled-menu" aria-disabled="true">Laporan (Belum tersedia)</span>
                 @else
                     <a href="{{ route('welcome') }}">Beranda</a>
@@ -87,9 +87,17 @@
 
                             <button type="submit" class="seeker-search-submit">Cari</button>
                         </div>
+
+                        @if($errors->any())
+                            <div style="margin-top: 0.75rem; background: rgba(185, 28, 28, 0.9); color: #fff; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.85rem;">
+                                @foreach($errors->all() as $error)
+                                    <p>⚠️ {{ $error }}</p>
+                                @endforeach
+                            </div>
+                        @endif
                     </form>
 
-                    @if (request('keyword') || request('location') || request('id_kategori'))
+                    @if (request('keyword') || request('location') || request('id_kategori') || request('min_salary'))
                         <div class="seeker-reset-wrap">
                             <a href="{{ route('jobs.index') }}" class="seeker-reset-link">
                                 ↻ Reset Filter Pencarian
@@ -171,11 +179,14 @@
             const locations = [
                 'Jakarta Selatan', 'Jakarta Timur', 'Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat',
                 'Bekasi', 'Depok', 'Tangerang', 'Tangerang Selatan', 'Bogor',
-                'Bandung', 'Cimahi', 'Cirebon', 'Sukabumi', 'Tasikmalaya',
-                'Semarang', 'Surakarta (Solo)', 'Yogyakarta', 'Magelang', 'Purwokerto',
-                'Surabaya', 'Malang', 'Sidoarjo', 'Gresik', 'Kediri',
-                'Medan', 'Palembang', 'Pekanbaru', 'Bandar Lampung', 'Denpasar (Bali)',
-                'Makassar', 'Manado', 'Banjarmasin', 'Balikpapan', 'Pontianak'
+                'Bandung', 'Cimahi', 'Kabupaten Bandung', 'Cirebon', 'Sukabumi', 'Tasikmalaya', 'Garut', 'Karawang', 'Purwakarta', 'Subang', 'Indramayu', 'Sumedang',
+                'Semarang', 'Surakarta (Solo)', 'Yogyakarta', 'Sleman', 'Bantul', 'Magelang', 'Purwokerto', 'Tegal', 'Pekalongan', 'Kudus', 'Salatiga',
+                'Surabaya', 'Malang', 'Sidoarjo', 'Gresik', 'Kediri', 'Jember', 'Banyuwangi', 'Mojokerto', 'Madiun', 'Pasuruan',
+                'Medan', 'Binjai', 'Palembang', 'Pekanbaru', 'Padang', 'Bukittinggi', 'Bandar Lampung', 'Batam', 'Jambi', 'Bengkulu', 'Banda Aceh',
+                'Denpasar (Bali)', 'Badung (Bali)', 'Gianyar', 'Mataram', 'Kupang',
+                'Makassar', 'Manado', 'Kendari', 'Palu', 'Gorontalo',
+                'Banjarmasin', 'Banjarbaru', 'Balikpapan', 'Samarinda', 'Pontianak', 'Palangkaraya',
+                'Ambon', 'Jayapura', 'Sorong'
             ];
 
             const input = document.getElementById('location-input');

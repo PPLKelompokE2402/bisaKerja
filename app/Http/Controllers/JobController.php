@@ -9,9 +9,15 @@ use Illuminate\Validation\Rule;
 
 class JobController extends Controller
 {
+    /**
+     * Menampilkan daftar lowongan dengan fitur pencarian (PBI-04) dan filter lokasi (PBI-05).
+     */
     public function index(Request $request)
     {
         $validated = $request->validate([
+            'keyword' => 'nullable|string|max:100',
+            'location' => 'nullable|string|max:100',
+            'min_salary' => 'nullable|integer|min:0',
             'id_kategori' => [
                 'nullable',
                 'integer',
@@ -26,23 +32,29 @@ class JobController extends Controller
                     ->where('role', 'penyedia_pekerjaan');
             });
 
-        // Pencarian berdasarkan judul pekerjaan
+        // PBI-04: Pencarian berdasarkan judul, deskripsi keahlian, atau nama penyedia pekerjaan
         if ($request->filled('keyword')) {
-            $keyword = $request->keyword;
+            $keyword = trim((string) $request->keyword);
 
             $query->where(function ($q) use ($keyword) {
                 $q->where('judul', 'like', "%{$keyword}%")
+                    ->orWhere('deskripsi', 'like', "%{$keyword}%")
                     ->orWhereHas('employer', function ($employerQuery) use ($keyword) {
                         $employerQuery->where('nama', 'like', "%{$keyword}%");
                     });
             });
         }
 
-        // Filter berdasarkan lokasi
+        // PBI-05: Filter berdasarkan lokasi
         if ($request->filled('location')) {
-            $location = $request->location;
+            $location = trim((string) $request->location);
 
             $query->where('lokasi', 'like', "%{$location}%");
+        }
+
+        // Filter opsional berdasarkan batas upah minimal
+        if ($request->filled('min_salary')) {
+            $query->where('upah', '>=', $validated['min_salary']);
         }
 
         if (isset($validated['id_kategori'])) {
@@ -56,7 +68,7 @@ class JobController extends Controller
     }
 
     /**
-     * Menampilkan detail lowongan.
+     * Menampilkan halaman detail lowongan pekerjaan.
      */
     public function show($id)
     {

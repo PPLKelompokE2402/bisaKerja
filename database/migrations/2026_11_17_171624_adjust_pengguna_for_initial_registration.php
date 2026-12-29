@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -29,6 +28,10 @@ return new class extends Migration
                 )
                 NOT NULL DEFAULT 'belum_lengkap'
             ");
+        } else {
+            Schema::table('pengguna', function (Blueprint $table) {
+                $table->string('status_akun')->default('belum_lengkap')->change();
+            });
         }
     }
 
@@ -39,17 +42,23 @@ return new class extends Migration
             ->where('status_akun', 'belum_lengkap')
             ->update(['status_akun' => 'menunggu_verifikasi']);
 
-        DB::statement("
-            ALTER TABLE pengguna
-            MODIFY status_akun
-            ENUM(
-                'menunggu_verifikasi',
-                'aktif',
-                'ditangguhkan',
-                'ditolak'
-            )
-            NOT NULL DEFAULT 'menunggu_verifikasi'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE pengguna
+                MODIFY status_akun
+                ENUM(
+                    'menunggu_verifikasi',
+                    'aktif',
+                    'ditangguhkan',
+                    'ditolak'
+                )
+                NOT NULL DEFAULT 'menunggu_verifikasi'
+            ");
+        } else {
+            Schema::table('pengguna', function (Blueprint $table) {
+                $table->string('status_akun')->default('menunggu_verifikasi')->change();
+            });
+        }
 
         // Kembalikan nama menjadi NOT NULL
         Schema::table('pengguna', function (Blueprint $table) {

@@ -164,4 +164,138 @@ class JobSearchTest extends TestCase
         $this->get(route('jobs.show', $unverifiedVacancy->getKey()))->assertNotFound();
         $this->get(route('jobs.show', $closedVacancy->getKey()))->assertNotFound();
     }
+
+    public function test_menampilkan_pesan_kosong_jika_lowongan_tidak_ditemukan(): void
+    {
+        $provider = User::factory()->employer()->create(['status_akun' => 'aktif']);
+        JobVacancy::factory()->create([
+            'id_penyedia' => $provider->getKey(),
+            'judul' => 'Asisten Dapur',
+            'lokasi' => 'Tangerang',
+        ]);
+
+        $response = $this->get(route('jobs.index', [
+            'keyword' => 'Astronot',
+            'location' => 'Mars',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Lowongan tidak ditemukan');
+    }
+
+    public function test_akses_detail_lowongan_tidak_valid_mengembalikan_404(): void
+    {
+        $response = $this->get(route('jobs.show', 99999));
+
+        $response->assertNotFound();
+    }
+
+    public function test_filter_pencarian_berdasarkan_gaji_minimal(): void
+    {
+        $provider = User::factory()->employer()->create(['status_akun' => 'aktif']);
+
+        JobVacancy::factory()->create([
+            'id_penyedia' => $provider->getKey(),
+            'judul' => 'Teknisi AC Panggilan',
+            'lokasi' => 'Jakarta Barat',
+            'upah' => 250000,
+        ]);
+
+        JobVacancy::factory()->create([
+            'id_penyedia' => $provider->getKey(),
+            'judul' => 'Helper Gudang Harian',
+            'lokasi' => 'Jakarta Barat',
+            'upah' => 90000,
+        ]);
+
+        $response = $this->get(route('jobs.index', ['min_salary' => 200000]));
+
+        $response->assertOk()
+            ->assertSeeText('Teknisi AC Panggilan')
+            ->assertDontSeeText('Helper Gudang Harian');
+    }
+
+    public function test_validasi_menolak_input_keyword_terlalu_panjang(): void
+    {
+        $longKeyword = str_repeat('a', 150);
+
+        $response = $this->get(route('jobs.index', ['keyword' => $longKeyword]));
+
+        $response->assertStatus(302)
+            ->assertSessionHasErrors('keyword');
+    }
+
+    public function test_validasi_menolak_input_lokasi_terlalu_panjang(): void
+    {
+        $longLocation = str_repeat('b', 150);
+
+        $response = $this->get(route('jobs.index', ['location' => $longLocation]));
+
+        $response->assertStatus(302)
+            ->assertSessionHasErrors('location');
+    }
+
+    public function test_pencarian_kata_kunci_mencakup_deskripsi_pekerjaan(): void
+    {
+        $provider = User::factory()->employer()->create(['status_akun' => 'aktif']);
+
+        JobVacancy::factory()->create([
+            'id_penyedia' => $provider->getKey(),
+            'judul' => 'Staf Operasional',
+            'lokasi' => 'Yogyakarta',
+            'deskripsi' => 'Bertanggung jawab menyetrika seragam dan merapikan taplak meja.',
+        ]);
+
+        JobVacancy::factory()->create([
+            'id_penyedia' => $provider->getKey(),
+            'judul' => 'Staf Kasir',
+            'lokasi' => 'Yogyakarta',
+            'deskripsi' => 'Melayani transaksi kasir restoran.',
+        ]);
+
+        $response = $this->get(route('jobs.index', ['keyword' => 'menyetrika']));
+
+        $response->assertOk()
+            ->assertSeeText('Staf Operasional')
+            ->assertDontSeeText('Staf Kasir');
+    }
+
+    public function test_pencarian_dengan_spasi_berlebih_tetap_berhasil(): void
+    {
+        $provider = User::factory()->employer()->create(['status_akun' => 'aktif']);
+
+        JobVacancy::factory()->create([
+            'id_penyedia' => $provider->getKey(),
+            'judul' => 'Fotografer Event',
+            'lokasi' => 'Surakarta (Solo)',
+        ]);
+
+        $response = $this->get(route('jobs.index', [
+            'keyword' => '  Fotografer  ',
+            'location' => '  Surakarta  ',
+        ]));
+
+        $response->assertOk()
+            ->assertSeeText('Fotografer Event');
+    }
+
+    public function test_pagination_mempertahankan_parameter_pencarian(): void
+    {
+        $provider = User::factory()->employer()->create(['status_akun' => 'aktif']);
+        $category = KategoriPekerjaan::factory()->create();
+
+        for ($i = 1; $i <= 10; $i++) {
+            JobVacancy::factory()->create([
+                'id_penyedia' => $provider->getKey(),
+                'id_kategori' => $category->getKey(),
+                'judul' => "Kurir Bandung {$i}",
+                'lokasi' => 'Bandung',
+            ]);
+        }
+
+        $response = $this->get(route('jobs.index', ['location' => 'Bandung']));
+
+        $response->assertOk()
+            ->assertSee('location=Bandung');
+    }
 }

@@ -1,7 +1,9 @@
 <?php
 
-use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\LaporanAkunController as AdminLaporanAkunController;
+use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\Api\AdminVerificationController;
 use App\Http\Controllers\ApplicantDecisionController;
 use App\Http\Controllers\ChatController;
@@ -12,9 +14,9 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\LaporanAkunController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
+use App\Http\Controllers\SeekerWorkController;
 use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\WorkStatusController;
-use App\Http\Controllers\SeekerWorkController;
 use App\Http\Middleware\EnsureJobSeekerAuthenticated;
 use App\Http\Middleware\UseDemoEmployer;
 use App\Models\JobVacancy;
@@ -195,9 +197,8 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
 
         Route::get('/verifikasi', function () {
             return view('admin.verifikasi');
@@ -228,6 +229,13 @@ Route::prefix('admin')
 
         Route::put('/profil', [AdminProfileController::class, 'update'])
             ->name('profile.update');
+
+        Route::prefix('kategori')->name('kategori.')->group(function () {
+            Route::get('/', [AdminCategoryController::class, 'index'])->name('index');
+            Route::post('/', [AdminCategoryController::class, 'store'])->name('store');
+            Route::put('/{kategori}', [AdminCategoryController::class, 'update'])->name('update');
+            Route::delete('/{kategori}', [AdminCategoryController::class, 'destroy'])->name('destroy');
+        });
     });
 
 // Pengelolaan lowongan oleh pemberi kerja

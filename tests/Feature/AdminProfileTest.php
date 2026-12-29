@@ -44,6 +44,24 @@ class AdminProfileTest extends TestCase
             $table->timestamp('dibuat_pada')->nullable();
             $table->timestamp('diperbarui_pada')->nullable();
         });
+
+        Schema::create('kategori_pekerjaan', function (Blueprint $table): void {
+            $table->id('id_kategori');
+            $table->string('nama_kategori', 100);
+            $table->string('status_kategori')->default('aktif');
+        });
+
+        Schema::create('lowongan', function (Blueprint $table): void {
+            $table->id('id_lowongan');
+            $table->unsignedBigInteger('id_kategori')->nullable();
+            $table->string('status_lowongan')->default('aktif');
+        });
+
+        Schema::create('lamaran', function (Blueprint $table): void {
+            $table->id('id_lamaran');
+            $table->string('status_lamaran')->default('menunggu');
+            $table->string('status_pekerjaan')->nullable();
+        });
     }
 
     public function test_admin_profile_routes_require_active_admin_authentication(): void
@@ -209,6 +227,10 @@ class AdminProfileTest extends TestCase
             ->assertSee('<span>Verifikasi Akun</span>', false)
             ->assertSee('<span>Manajemen Pengguna</span>', false)
             ->assertSee('<span>Profil</span>', false)
+            ->assertSee('href="'.route('admin.kategori.index').'"', false)
+            ->assertSee('<span>Kategori Pekerjaan</span>', false)
+            ->assertSee('href="'.route('admin.reports.index').'"', false)
+            ->assertSee('<span>Laporan Pengguna</span>', false)
             ->assertSee('aria-label="Profil Administrator"', false)
             ->assertSee('Admin Navigasi');
 
