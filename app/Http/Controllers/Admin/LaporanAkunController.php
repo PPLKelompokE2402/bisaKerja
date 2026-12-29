@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LaporanAkun;
+use App\Models\LaporanPekerja;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,27 +26,37 @@ class LaporanAkunController extends Controller
     ];
 
     public function index(Request $request): View
-    {
-        $validated = $request->validate([
-            'status' => ['nullable', 'string', Rule::in(array_keys(self::STATUS_LABELS))],
-        ]);
+{
+    $validated = $request->validate([
+        'status' => ['nullable', 'string', Rule::in(array_keys(self::STATUS_LABELS))],
+        'tab' => ['nullable', Rule::in(['akun', 'pekerja'])],
+    ]);
 
-        $reports = LaporanAkun::query()
-            ->with(['pelapor', 'akunDilaporkan', 'lowongan'])
-            ->when($validated['status'] ?? null, function ($query, string $status): void {
-                $query->where('status_laporan', $status);
-            })
-            ->orderByDesc('tanggal_laporan')
-            ->orderByDesc('id_laporan')
-            ->paginate(10)
-            ->withQueryString();
+    $activeTab = $validated['tab'] ?? 'akun';
 
-        return view('admin.reports.index', [
-            'reports' => $reports,
-            'statusLabels' => self::STATUS_LABELS,
-            'selectedStatus' => $validated['status'] ?? '',
-        ]);
-    }
+    $reports = LaporanAkun::query()
+        ->with(['pelapor', 'akunDilaporkan', 'lowongan'])
+        ->when($validated['status'] ?? null, function ($query, string $status): void {
+            $query->where('status_laporan', $status);
+        })
+        ->orderByDesc('tanggal_laporan')
+        ->orderByDesc('id_laporan')
+        ->paginate(10)
+        ->withQueryString();
+
+    $workerReports = LaporanPekerja::query()
+        ->orderByDesc('id')
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('admin.reports.index', [
+        'reports' => $reports,
+        'workerReports' => $workerReports,
+        'activeTab' => $activeTab,
+        'statusLabels' => self::STATUS_LABELS,
+        'selectedStatus' => $validated['status'] ?? '',
+    ]);
+}
 
     public function show(LaporanAkun $report): View
     {
