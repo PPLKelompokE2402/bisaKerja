@@ -119,9 +119,46 @@
         }
 
         .admin-profile {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             font-size: 12px;
             color: #347650;
             font-weight: bold;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 7px;
+            transition: .2s;
+        }
+
+        .admin-profile:hover,
+        .admin-profile.active {
+            background: #e7f2e9;
+        }
+
+        .admin-profile-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #dce8df;
+        }
+
+        .admin-profile-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e7f2e9;
+            color: #347650;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .admin-profile-icon svg {
+            width: 16px;
+            height: 16px;
         }
 
         .page-content {
@@ -229,6 +266,11 @@
                     <span>Manajemen Pengguna</span>
             </a>
 
+            <a href="{{ route('admin.profile.edit') }}"
+                class="menu-link {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+                    <span>Profil</span>
+            </a>
+
             <a href="{{ route('admin.kategori.index') }}"
                 class="menu-link {{ request()->routeIs('admin.kategori.*') ? 'active' : '' }}">
                     <span>Kategori Pekerjaan</span>
@@ -254,9 +296,26 @@
     <main class="main-content">
 
         <header class="topbar">
-            <div class="admin-profile">
-                Administrator
-            </div>
+            @php
+                $topbarAdmin = auth()->user();
+            @endphp
+            <a href="{{ route('admin.profile.edit') }}"
+               class="admin-profile {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}"
+               aria-label="Profil Administrator">
+                @if ($topbarAdmin?->foto_profil)
+                    <img src="{{ asset('storage/'.$topbarAdmin->foto_profil) }}"
+                         alt="Foto profil {{ $topbarAdmin->nama ?: 'Administrator' }}"
+                         class="admin-profile-avatar">
+                @else
+                    <span class="admin-profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="12" cy="8" r="3.5" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                        </svg>
+                    </span>
+                @endif
+                <span>{{ $topbarAdmin?->nama ?: 'Administrator' }}</span>
+            </a>
         </header>
 
         <section class="page-content">

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Job;
+use Illuminate\Database\Seeder;
 
 class JobSeeder extends Seeder
 {
