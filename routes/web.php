@@ -216,9 +216,33 @@ Route::prefix('admin')
             ->whereNumber('report')
             ->name('reports.show');
 
+        Route::post('/laporan/{report}/catatan', [AdminLaporanAkunController::class, 'storeNote'])
+            ->whereNumber('report')
+            ->name('reports.notes.store');
+
         Route::patch('/laporan/{report}/status', [AdminLaporanAkunController::class, 'updateStatus'])
             ->whereNumber('report')
             ->name('reports.status.update');
+
+        Route::delete('/laporan/{report}', [AdminLaporanAkunController::class, 'destroy'])
+            ->whereNumber('report')
+            ->name('reports.destroy');
+
+        Route::get('/laporan-pekerja/{workerReport}', [AdminLaporanAkunController::class, 'showWorker'])
+            ->whereNumber('workerReport')
+            ->name('reports.worker.show');
+
+        Route::post('/laporan-pekerja/{workerReport}/catatan', [AdminLaporanAkunController::class, 'storeWorkerNote'])
+            ->whereNumber('workerReport')
+            ->name('reports.worker.notes.store');
+
+        Route::patch('/laporan-pekerja/{workerReport}/status', [AdminLaporanAkunController::class, 'updateWorkerStatus'])
+            ->whereNumber('workerReport')
+            ->name('reports.worker.status.update');
+
+        Route::delete('/laporan-pekerja/{workerReport}', [AdminLaporanAkunController::class, 'destroyWorker'])
+            ->whereNumber('workerReport')
+            ->name('reports.worker.destroy');
 
         Route::get('/pengguna/{id}/cv', [AdminVerificationController::class, 'downloadCv'])
             ->whereNumber('id')

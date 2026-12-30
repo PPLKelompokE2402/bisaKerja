@@ -6,6 +6,7 @@ use Database\Factories\LaporanAkunFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LaporanAkun extends Model
 {
@@ -24,6 +25,7 @@ class LaporanAkun extends Model
         'id_lowongan',
         'alasan',
         'deskripsi',
+        'bukti',
         'status_laporan',
     ];
 
@@ -62,5 +64,17 @@ class LaporanAkun extends Model
     public function lowongan(): BelongsTo
     {
         return $this->belongsTo(JobVacancy::class, 'id_lowongan', 'id_lowongan');
+    }
+
+    /**
+     * Get follow-up notes and sanction decisions for this account report.
+     *
+     * @return HasMany<TindakLanjutLaporan, $this>
+     */
+    public function tindakLanjut(): HasMany
+    {
+        return $this->hasMany(TindakLanjutLaporan::class, 'id_laporan_akun', 'id_laporan')
+            ->latest('created_at')
+            ->latest('id');
     }
 }
