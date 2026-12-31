@@ -3,134 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Pencari Kerja - bisaKerja</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            500: '#16a34a',
-                            600: '#15803d',
-                            700: '#166534',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Beranda - bisaKerja</title>
+    <link rel="stylesheet" href="{{ asset('css/seeker-applications.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/seeker-jobs.css') }}">
 </head>
-<body class="bg-gray-50 min-h-screen flex">
+<body class="seeker-applications seeker-page">
 
-    <!-- Sidebar Left -->
-    <aside class="w-64 bg-white border-r min-h-screen p-6 hidden md:block">
-        <div class="flex items-center gap-2 mb-8">
-            <span class="text-2xl font-bold text-emerald-800">bisaKerja</span>
-        </div>
-        <nav class="space-y-2">
-            <a href="{{ route('jobs.index') }}" class="flex items-center gap-3 px-4 py-3 bg-emerald-50 text-emerald-700 font-semibold rounded-lg">
-                <span>Beranda</span>
-            </a>
-            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded-lg">
-                <span>Lamaran Saya</span>
-            </a>
-            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded-lg">
-                <span>Chat</span>
-            </a>
-            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-100 rounded-lg">
-                <span>Profil</span>
-            </a>
-        </nav>
-    </aside>
+    @php($role = auth()->user()?->role)
+    <x-app-header />
 
-    <!-- Main Content Area -->
-    <main class="flex-1">
-        <!-- Top Navbar Mobile/Header -->
-        <header class="bg-white border-b px-8 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-gray-800 md:hidden">bisaKerja</h1>
-            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full ml-auto">Pencari Kerja</span>
-        </header>
+    <div class="seeker-layout">
+        <aside class="seeker-sidebar">
+            @if ($role === 'pencari_kerja')
+                <x-seeker.sidebar />
+            @else
+                <nav aria-label="Navigasi pencari kerja">
+                @if ($role === 'penyedia_pekerjaan')
+                    <a href="{{ route('home') }}">Beranda</a>
+                    <a href="{{ route('employer.vacancies.index') }}">Lowongan Saya</a>
+                    <a href="{{ route('home', ['view' => 'pelamar-saya']) }}">Pelamar Saya</a>
+                    <a href="{{ route('chat.index') }}">Chat</a>
+                    <a href="{{ route('provider.biodata') }}">Profil</a>
+                @elseif ($role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+                    <a href="{{ route('admin.verifikasi') }}">Verifikasi Akun</a>
+                    <a href="{{ route('admin.pengguna') }}">Manajemen Pengguna</a>
+                    <a href="{{ route('admin.kategori.index') }}">Kategori Pekerjaan</a>
+                    <span class="seeker-disabled-menu" aria-disabled="true">Laporan (Belum tersedia)</span>
+                @else
+                    <a href="{{ route('welcome') }}">Beranda</a>
+                    <a href="{{ route('jobs.index') }}" aria-current="page">Cari Lowongan</a>
+                    <a href="{{ route('login') }}">Masuk</a>
+                    <a href="{{ route('register.role') }}">Daftar</a>
+                @endif
+                </nav>
+            @endif
+        </aside>
 
-        <div class="p-8 max-w-6xl mx-auto space-y-8">
-            
-            <!-- Hero Search Section (Sesuai Gambar 13 Mockup) -->
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-emerald-800 to-teal-900 p-8 md:p-12 text-white shadow-lg">
-                <div class="relative z-10 text-center max-w-2xl mx-auto space-y-3">
-                    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Cari pekerjaan di sekitar rumah</h2>
-                    <p class="text-emerald-100 text-sm">Temukan pekerjaan harian atau freelance sesuai lokasi tempat tinggalmu</p>
-                    
-                    <!-- Form 2 Input (PBI-04 & PBI-05) -->
-                    <form action="{{ route('jobs.index') }}" method="GET" class="mt-6 flex flex-col md:flex-row gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-md">
-                        <div class="flex-1">
-                            <input 
-                                type="text" 
-                                name="search" 
-                                value="{{ request('search') }}" 
-                                placeholder="Pekerjaan / Keahlian..." 
-                                class="w-full px-4 py-2.5 rounded-lg text-gray-800 bg-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            >
+        <main class="seeker-content">
+            <section class="seeker-hero" aria-label="Pencarian lowongan pekerjaan">
+                <div class="seeker-hero-inner">
+                    <h1>Cari pekerjaan di sekitar rumah</h1>
+                    <p>Temukan pekerjaan harian atau freelance sesuai lokasi tempat tinggalmu.</p>
+
+                    <form action="{{ route('jobs.index') }}" method="GET">
+                        <div class="seeker-search-bar">
+                            <div class="seeker-search-field">
+                                <input
+                                    type="text"
+                                    name="keyword"
+                                    placeholder="Pekerjaan / Keahlian..."
+                                    value="{{ request('keyword') }}"
+                                    class="seeker-search-input"
+                                >
+                            </div>
+
+                            <div class="seeker-search-field">
+                                <input
+                                    type="text"
+                                    id="location-input"
+                                    name="location"
+                                    placeholder="Masukkan kota atau lokasi..."
+                                    value="{{ request('location') }}"
+                                    class="seeker-search-input"
+                                    autocomplete="off"
+                                >
+                                <div id="location-dropdown" class="seeker-location-dropdown" hidden>
+                                    <ul id="location-list" class="seeker-location-list"></ul>
+                                </div>
+                            </div>
+
+                            <div class="seeker-search-field">
+                                <select name="id_kategori" class="seeker-search-select">
+                                    <option value="">Semua kategori</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id_kategori }}"
+                                            @selected((string) request('id_kategori') === (string) $category->id_kategori)>
+                                            {{ $category->nama_kategori }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <button type="submit" class="seeker-search-submit">Cari</button>
                         </div>
-                        <div class="flex-1">
-                            <input 
-                                type="text" 
-                                name="location" 
-                                value="{{ request('location') }}" 
-                                placeholder="Masukkan kota atau lokasi..." 
-                                class="w-full px-4 py-2.5 rounded-lg text-gray-800 bg-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            >
-                        </div>
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition">
-                            Cari
-                        </button>
-                        @if(request('search') || request('location'))
-                            <a href="{{ route('jobs.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2.5 rounded-lg text-sm text-center transition">
-                                Reset
-                            </a>
+
+                        @if($errors->any())
+                            <div style="margin-top: 0.75rem; background: rgba(185, 28, 28, 0.9); color: #fff; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.85rem;">
+                                @foreach($errors->all() as $error)
+                                    <p>⚠️ {{ $error }}</p>
+                                @endforeach
+                            </div>
                         @endif
                     </form>
+
+                    @if (request('keyword') || request('location') || request('id_kategori') || request('min_salary'))
+                        <div class="seeker-reset-wrap">
+                            <a href="{{ route('jobs.index') }}" class="seeker-reset-link">
+                                ↻ Reset Filter Pencarian
+                            </a>
+                        </div>
+                    @endif
                 </div>
-            </div>
+            </section>
 
-            <!-- Job Cards Grid (3 Kolom Sesuai Mockup) -->
-            <div>
-                <h3 class="text-lg font-bold text-gray-800 mb-4">Lowongan di sekitarmu</h3>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    @forelse($jobs as $job)
-                        <div class="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-gray-900 text-base mb-1">{{ $job->title }}</h4>
-                                <p class="text-gray-500 text-xs mb-3">📍 {{ $job->location }} | {{ $job->company }}</p>
-                                <p class="text-gray-600 text-sm line-clamp-2 mb-4">{{ $job->description }}</p>
-                            </div>
+            <section class="seeker-jobs-section" aria-labelledby="seeker-jobs-heading">
+                <h2 id="seeker-jobs-heading">Lowongan di sekitarmu</h2>
+                <p class="seeker-jobs-subtitle">Pilih pekerjaan yang sesuai dengan keahlian dan lokasimu.</p>
 
-                            <div>
-                                <div class="text-emerald-700 font-bold text-base mb-4">
-                                    Rp {{ number_format($job->salary_min) }}
+                @if ($jobs->isEmpty())
+                    <div class="seeker-empty-card">
+                        <p class="seeker-empty-title">Lowongan tidak ditemukan</p>
+                        <p>Coba gunakan kata kunci, lokasi, atau kategori lain.</p>
+                    </div>
+                @else
+                    <div class="seeker-jobs-grid">
+                        @foreach ($jobs as $job)
+                            <article class="seeker-job-card">
+                                <div class="seeker-job-card-body">
+                                    <h3>{{ $job->judul }}</h3>
+
+                                    <p class="seeker-job-meta">
+                                        📍 {{ $job->lokasi }}
+                                        @if ($job->employer)
+                                            | {{ $job->employer->nama }}
+                                        @endif
+                                    </p>
+
+                                    @if ($job->kategori)
+                                        <span class="seeker-job-category">{{ $job->kategori->nama_kategori }}</span>
+                                    @endif
+
+                                    <p class="seeker-job-desc">{{ $job->deskripsi }}</p>
                                 </div>
-                                <!-- TOMBOL LIHAT DETAIL SUDAH DISAMBUNGIN KE ROUTE SHOW -->
-                                <a href="{{ route('jobs.show', $job->id) }}" class="block w-full bg-emerald-700 hover:bg-emerald-800 text-white text-center text-sm font-semibold py-2 rounded-lg transition">
-                                    Lihat Detail
+
+                                <div class="seeker-job-card-footer">
+                                    <div class="seeker-job-wage">
+                                        Rp{{ number_format((float) $job->upah, 0, ',', '.') }}
+                                    </div>
+
+                                    <a href="{{ route('jobs.show', $job->id_lowongan) }}" class="seeker-job-action">
+                                        Lihat Detail
+                                    </a>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    @if ($jobs->hasPages())
+                        <nav class="seeker-jobs-pagination" aria-label="Halaman lowongan">
+                            <p class="seeker-jobs-pagination-info">
+                                Halaman {{ $jobs->currentPage() }} dari {{ $jobs->lastPage() }} ({{ $jobs->total() }} lowongan)
+                            </p>
+                            <div class="seeker-jobs-pagination-buttons">
+                                <a href="{{ $jobs->previousPageUrl() ?: '#' }}"
+                                   class="seeker-button {{ $jobs->onFirstPage() ? 'is-disabled' : '' }}"
+                                   @if ($jobs->onFirstPage()) aria-disabled="true" tabindex="-1" @endif>
+                                    Sebelumnya
+                                </a>
+                                <a href="{{ $jobs->nextPageUrl() ?: '#' }}"
+                                   class="seeker-button {{ ! $jobs->hasMorePages() ? 'is-disabled' : '' }}"
+                                   @if (! $jobs->hasMorePages()) aria-disabled="true" tabindex="-1" @endif>
+                                    Berikutnya
                                 </a>
                             </div>
-                        </div>
-                    @empty
-                        <div class="col-span-3 bg-white p-8 text-center rounded-xl border">
-                            <p class="text-gray-500">Tidak ada lowongan kerja yang ditemukan.</p>
-                        </div>
-                    @endforelse
-                </div>
+                        </nav>
+                    @endif
+                @endif
+            </section>
+        </main>
+    </div>
 
-                <!-- Pagination -->
-                <div class="mt-6">
-                    {{ $jobs->links() }}
-                </div>
-            </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const locations = [
+                'Jakarta Selatan', 'Jakarta Timur', 'Jakarta Barat', 'Jakarta Utara', 'Jakarta Pusat',
+                'Bekasi', 'Depok', 'Tangerang', 'Tangerang Selatan', 'Bogor',
+                'Bandung', 'Cimahi', 'Kabupaten Bandung', 'Cirebon', 'Sukabumi', 'Tasikmalaya', 'Garut', 'Karawang', 'Purwakarta', 'Subang', 'Indramayu', 'Sumedang',
+                'Semarang', 'Surakarta (Solo)', 'Yogyakarta', 'Sleman', 'Bantul', 'Magelang', 'Purwokerto', 'Tegal', 'Pekalongan', 'Kudus', 'Salatiga',
+                'Surabaya', 'Malang', 'Sidoarjo', 'Gresik', 'Kediri', 'Jember', 'Banyuwangi', 'Mojokerto', 'Madiun', 'Pasuruan',
+                'Medan', 'Binjai', 'Palembang', 'Pekanbaru', 'Padang', 'Bukittinggi', 'Bandar Lampung', 'Batam', 'Jambi', 'Bengkulu', 'Banda Aceh',
+                'Denpasar (Bali)', 'Badung (Bali)', 'Gianyar', 'Mataram', 'Kupang',
+                'Makassar', 'Manado', 'Kendari', 'Palu', 'Gorontalo',
+                'Banjarmasin', 'Banjarbaru', 'Balikpapan', 'Samarinda', 'Pontianak', 'Palangkaraya',
+                'Ambon', 'Jayapura', 'Sorong'
+            ];
 
-        </div>
-    </main>
+            const input = document.getElementById('location-input');
+            const dropdown = document.getElementById('location-dropdown');
+            const list = document.getElementById('location-list');
 
+            if (!input || !dropdown || !list) {
+                return;
+            }
+
+            input.addEventListener('input', function () {
+                const query = this.value.trim().toLowerCase();
+                list.innerHTML = '';
+
+                if (query.length === 0) {
+                    dropdown.hidden = true;
+                    return;
+                }
+
+                const matches = locations.filter((loc) => loc.toLowerCase().includes(query));
+
+                if (matches.length > 0) {
+                    matches.forEach((loc) => {
+                        const li = document.createElement('li');
+                        li.className = 'seeker-location-item';
+
+                        const pin = document.createElement('span');
+                        pin.textContent = '📍';
+                        const label = document.createElement('span');
+                        label.textContent = loc;
+
+                        li.append(pin, label);
+                        li.addEventListener('click', function () {
+                            input.value = loc;
+                            dropdown.hidden = true;
+                        });
+
+                        list.appendChild(li);
+                    });
+                    dropdown.hidden = false;
+                } else {
+                    dropdown.hidden = true;
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.hidden = true;
+                }
+            });
+        });
+    </script>
 </body>
 </html>

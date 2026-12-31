@@ -1,0 +1,19 @@
+.seeker-work h1 { margin: 0 0 10px; color: #1d704f; font-size: 30px; font-weight: 600; }
+.seeker-work .seeker-section h2 { font-size: 24px; }
+.seeker-work .work-description { margin: 0 0 20px; color: #6a706c; line-height: 1.6; }
+.seeker-work table { min-width: 960px; }
+.seeker-work th:first-child { width: 30%; }
+.seeker-work td { vertical-align: top; }
+.seeker-work .work-status-form { display: grid; gap: 12px; min-width: 155px; }
+.seeker-work .work-confirmation { display: flex; align-items: flex-start; gap: 7px; line-height: 1.5; cursor: pointer; }
+.seeker-work .work-date-detail { margin-top: 8px; font-size: 12px; }
+.seeker-work .work-success { padding: 16px; margin-bottom: 24px; border: 1px solid #b9dcc7; border-radius: 12px; background: #e9f4ee; color: #1d704f; }
+.seeker-work .work-badge-belum_mulai { background: #fff9cc; color: #826000; }
+.seeker-work .work-badge-berlangsung { background: #dafbdf; color: #126a2c; }
+.seeker-work .work-badge-selesai { background: #d5f5fc; color: #155c8b; }
+.seeker-work .work-badge-dibatalkan, .seeker-work .work-badge-unknown { background: #f0f0f0; color: #555; }
+.seeker-work .seeker-pagination a { display: inline-block; text-decoration: none; }
+@media (max-width: 640px) {
+    .seeker-work h1 { font-size: 25px; }
+    .seeker-work .seeker-sidebar nav { flex-wrap: wrap; justify-content: flex-start; }
+}

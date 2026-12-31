@@ -12,6 +12,10 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/.agents
+/.claude
+/.mcp.json
+/boost.json
 /auth.json
 /node_modules
 /public/build
@@ -25,3 +29,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Python Selenium testing
+selenium-testing/.venv/
+selenium-testing/.pytest_cache/
+__pycache__/
+*.py[cod]
